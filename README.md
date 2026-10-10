@@ -1,7 +1,9 @@
 # 🛠️ lint-tool: Production-Grade Linting Adapters
 
+[![CI](https://github.com/KhwarizmiAnalytix/lint-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/KhwarizmiAnalytix/lint-tool/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/KhwarizmiAnalytix/lint-tool/branch/main/graph/badge.svg)](https://codecov.io/gh/KhwarizmiAnalytix/lint-tool)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/license-GPL--3.0--or--later-green.svg)](LICENSE)
+[![License: GPL v3 / Commercial](https://img.shields.io/badge/license-GPL--3.0--or--later-green.svg)](LICENSE)
 ![Status](https://img.shields.io/badge/status-Production%2FStable-brightgreen.svg)
 
 A comprehensive, production-ready linting adapter suite for **C++**, **Python**, **CMake**, and **CI/CD** repositories. Designed for teams that need professional-grade code quality without sacrificing developer experience.

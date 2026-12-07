@@ -127,6 +127,7 @@ def test_import_policy_only_allows_declared_installed_dependencies(monkeypatch):
         metadata,
         "packages_distributions",
         lambda: {"yaml": ["PyYAML"], "pytest": ["pytest"], "requests": ["requests"]},
+        raising=False,
     )
     assert import_linter._host_dependency_modules() == {"yaml", "pytest"}
 

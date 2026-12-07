@@ -68,12 +68,25 @@ pytest --cov=lint_tool tests/   # With coverage
 ### 4. Run linters
 
 ```bash
-lintrunner lint   # All linters
-ruff check .      # Python linting
-mypy src/         # Type checking
+python -m lint_tool policy run . -- --all-files
+python -m mypy --config-file mypy-strict.ini src/
 ```
 
-### 5. Commit
+### 5. Build and verify before committing code
+
+```bash
+python -m build
+```
+
+Before every code commit, the complete configured lint suite, package build,
+static analysis, and required tests must all pass for the code being committed.
+Ensure checked files match the staged content and rerun affected checks after
+further changes. A failed or skipped check, missing toolchain, or pre-existing
+failure blocks the commit. Fix failures or report the blocker; do not bypass
+hooks, disable checks, or weaken rules to obtain a pass. Record the exact
+verification commands and results.
+
+### 6. Commit
 
 ```bash
 git add <files>
@@ -89,7 +102,7 @@ Follow the [Conventional Commits](https://www.conventionalcommits.org/) standard
 - `perf:` performance improvement
 - `chore:` maintenance
 
-### 6. Push and create PR
+### 7. Push and create PR
 
 ```bash
 git push origin feature/your-feature-name

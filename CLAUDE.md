@@ -37,10 +37,10 @@ python -m pip install -e ".[test]"
 python -m pytest tests/ -v
 ```
 
-CI runs pytest on Python 3.9 through 3.12. The package currently has no
-CMake/Bazel build or repository lintrunner configuration. Use
-`pyproject.toml` and `.github/workflows/ci.yml` as the source of truth;
-do not add C++ build scaffolding or an unsolicited formatter configuration.
+CI runs pytest on Python 3.9 through 3.12. The shared Logging lint policy is
+configured in `.lintrunner.toml`; use `CONTRIBUTING.md`, `pyproject.toml`, and
+`.github/workflows/ci.yml` for verification commands. This Python package has
+no CMake/Bazel build; do not add C++ build scaffolding.
 
 ## Test conventions
 
@@ -50,6 +50,13 @@ missing executables, and failures. Do not require every external linter to
 be installed merely to run the adapter unit tests.
 
 ## Verification and scope
+
+Before every code commit, run the complete configured lint suite, build the
+package, run configured static analysis, and run required tests. Commit only
+when all checks pass for the staged code. Rerun affected checks after further
+changes. Failed or skipped checks, missing tools, and existing failures block
+the commit; do not bypass hooks or weaken checks. Follow the commands in
+`CONTRIBUTING.md` and report their actual results.
 
 For non-trivial source or build changes, run affected tests, review the diff,
 and run configured lint/static-analysis checks relevant to touched files.

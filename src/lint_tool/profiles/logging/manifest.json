@@ -1,6 +1,6 @@
 {
   "name": "logging",
-  "version": 1,
+  "version": 2,
   "reference": "https://github.com/KhwarizmiAnalytix/Logging",
   "base_revision": "f19e1720620dff4890e991256a854d2847d2129b",
   "files": [
@@ -18,6 +18,7 @@
     ".lintrunner.toml",
     "requirements-lint.txt",
     "Scripts/lint.py",
+    "Scripts/suppressions/logging_spellings.txt",
     ".github/workflows/lint-policy.yml"
   ]
 }

@@ -16,7 +16,6 @@ from typing import NamedTuple
 
 from lint_tool.adapters._linter.host import compile_commands_dir
 
-
 LINTER_CODE = "IWYU"
 
 ADD_HEADER_RE = re.compile(r"^(?P<file>.+?) should add these lines:$")
@@ -185,6 +184,11 @@ def check_file(
 
 
 def main() -> None:
+    """Run include-what-you-use on each file using the compilation database.
+
+    A missing binary or build directory is reported as a ``command-failed``
+    message with exit status 0.
+    """
     parser = argparse.ArgumentParser(
         description="include-what-you-use wrapper linter.",
         fromfile_prefix_chars="@",

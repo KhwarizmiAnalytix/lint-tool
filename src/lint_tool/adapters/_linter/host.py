@@ -13,12 +13,11 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-
 HOST_ROOT_ENV = "LINTRUNNER_HOST_ROOT"
 COMPILE_COMMANDS_DIR_ENV = "COMPILE_COMMANDS_DIR"
 _WALK_LIMIT = 16
 _ROOT_MARKERS = (".lintrunner.toml", ".git")
-_BUILD_GLOBS = ("build_ninja*", "build", "build_*", "out", "cmake-build-*")
+_BUILD_GLOBS = ("build_ninja*", "build", "build_*", "build-*", "out", "cmake-build-*")
 _HEADER_SOURCE_DIRS = (
     "Library",
     "Cmake",
@@ -114,9 +113,7 @@ def compile_commands_dir(preferred: str | None = None) -> Path | None:
 def header_filter_regex() -> str:
     """clang-tidy ``--header-filter`` covering host source trees that exist."""
     root = host_root()
-    existing = [
-        name for name in _HEADER_SOURCE_DIRS if (root / name).is_dir()
-    ]
+    existing = [name for name in _HEADER_SOURCE_DIRS if (root / name).is_dir()]
     escaped_root = re.escape(str(root))
     if not existing:
         return f"^{escaped_root}/.*"

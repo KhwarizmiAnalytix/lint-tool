@@ -9,9 +9,9 @@ import re
 import subprocess
 import sys
 from enum import Enum
+from importlib.resources import files
 from pathlib import Path
 from typing import NamedTuple
-
 
 from lint_tool.adapters._linter.host import host_root
 
@@ -24,19 +24,15 @@ def _host_paths() -> tuple[Path, Path | None]:
         if sys.version_info >= (3, 11):
             import tomllib
         else:
-            import tomli as tomllib  # type: ignore[import-not-found]
+            import tomli as tomllib
         try:
             data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
         except (OSError, tomllib.TOMLDecodeError):
             data = {}
-        ignore_words = (
-            data.get("tool", {}).get("codespell", {}).get("ignore-words")
-        )
+        ignore_words = data.get("tool", {}).get("codespell", {}).get("ignore-words")
         if isinstance(ignore_words, str) and ignore_words:
             candidate = Path(ignore_words)
-            dictionary = (
-                candidate if candidate.is_absolute() else root / candidate
-            )
+            dictionary = candidate if candidate.is_absolute() else root / candidate
             if not dictionary.is_file():
                 dictionary = None
     if dictionary is None:
@@ -93,7 +89,8 @@ def format_error_message(
             f"Failed due to {error.__class__.__name__}:\n{error}\n"
             "Please either fix the error or add the word(s) to "
             f"{_DICTIONARY or 'the host codespell ignore-words file'}.\n"
-            "HINT: all-lowercase words in the suppression file can cover all case variations."
+            "HINT: all-lowercase words in the suppression file "
+            "can cover all case variations."
         )
     return LintMessage(
         path=filename,
@@ -114,9 +111,19 @@ def is_third_party_path(path: Path) -> bool:
 
 
 def run_codespell(path: Path) -> subprocess.CompletedProcess[str]:
+    """Run codespell with the shared vocabulary and the host's dictionary."""
     command = [sys.executable, "-m", "codespell_lib"]
     if _PYPROJECT.is_file():
         command.extend(["--toml", str(_PYPROJECT)])
+    shared_words = (
+        files("lint_tool")
+        .joinpath("profiles/logging/Scripts/suppressions/logging_spellings.txt")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    )
+    command.extend(["--ignore-words-list", ",".join(shared_words)])
+    if _DICTIONARY is not None:
+        command.extend(["--ignore-words", str(_DICTIONARY)])
     command.append(str(path))
     return subprocess.run(
         command,

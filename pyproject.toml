@@ -32,6 +32,8 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=7.0", "isort==6.0.1", "usort==1.0.8.post1"]
+lint = ["typing-extensions>=4.4", "ruamel.yaml==0.18.10"]
+s3 = ["boto3>=1.26", "boto3-stubs[s3]>=1.26"]
 
 [project.urls]
 Homepage = "https://github.com/KhwarizmiAnalytix/lint-tool"
@@ -46,7 +48,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "lint_tool.adapters" = ["*.json"]
-"lint_tool" = ["profiles/logging/*", "profiles/logging/.*", "profiles/logging/.github/workflows/*.yml", "profiles/logging/Scripts/*.py"]
+"lint_tool" = ["profiles/logging/*", "profiles/logging/.*", "profiles/logging/.github/workflows/*.yml", "profiles/logging/Scripts/*.py", "profiles/logging/Scripts/suppressions/*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

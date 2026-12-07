@@ -12,16 +12,17 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 import subprocess
 import sys
 import time
 from enum import Enum
 from pathlib import Path
-from typing import Any, NamedTuple
-
+from typing import NamedTuple
 
 LINTER_CODE = "EDITORCONFIG"
 DEFAULT_CONFIG = ".editorconfig-checker.json"
+RESULTS_RE = re.compile(r"^(.+?):(\d+):(\d+):\s*error:\s*(.+)$", re.MULTILINE)
 
 
 class LintSeverity(str, Enum):
@@ -53,6 +54,11 @@ def run_command(args: list[str]) -> subprocess.CompletedProcess[bytes]:
 
 
 def check_files(files: list[str], *, config: str) -> list[LintMessage]:
+    """Run ``ec`` on the files and convert its GCC-style output to messages.
+
+    A missing config, a failed command or unparsable output is itself reported
+    as a message, so a broken checker never looks like a clean run.
+    """
     if not files:
         return []
 
@@ -78,7 +84,8 @@ def check_files(files: list[str], *, config: str) -> list[LintMessage]:
     cmd = [
         "ec",
         f"-config={config_path}",
-        "-format=codeclimate",
+        "-format=gcc",
+        "-no-color",
         *files,
     ]
     try:
@@ -124,66 +131,37 @@ def check_files(files: list[str], *, config: str) -> list[LintMessage]:
     if not stdout and not stderr:
         return []
 
-    # Warnings (e.g. deprecated config keys) may be mixed into stdout ahead of
-    # the JSON payload — isolate the codeclimate array.
-    payload = stdout
-    start = payload.find("[")
-    end = payload.rfind("]")
-    if start == -1 or end == -1 or end < start:
-        # No findings, or only a warning on stdout.
-        if proc.returncode == 0:
-            return []
-        return [
-            LintMessage(
-                path=None,
-                line=None,
-                char=None,
-                code=LINTER_CODE,
-                severity=LintSeverity.ERROR,
-                name="parse-failed",
-                original=None,
-                replacement=None,
-                description=f"Could not find codeclimate JSON in ec output:\n{stdout}\n{stderr}",
-            )
-        ]
-    payload = payload[start : end + 1]
-
-    try:
-        results: list[dict[str, Any]] = json.loads(payload)
-    except json.JSONDecodeError as err:
-        return [
-            LintMessage(
-                path=None,
-                line=None,
-                char=None,
-                code=LINTER_CODE,
-                severity=LintSeverity.ERROR,
-                name="parse-failed",
-                original=None,
-                replacement=None,
-                description=f"Could not parse ec codeclimate JSON: {err}\n{payload}",
-            )
-        ]
-
-    messages: list[LintMessage] = []
-    for result in results:
-        location = result.get("location") or {}
-        path = location.get("path")
-        lines = location.get("lines") or {}
-        begin = lines.get("begin")
-        messages.append(
-            LintMessage(
-                path=path,
-                line=int(begin) if begin else None,
-                char=None,
-                code=LINTER_CODE,
-                severity=LintSeverity.ERROR,
-                name=result.get("check_name") or "editorconfig",
-                original=None,
-                replacement=None,
-                description=result.get("description") or "editorconfig violation",
-            )
+    # The pinned checker supports GCC output, but does not support codeclimate
+    # and silently falls back to its human-readable format for unknown names.
+    messages = [
+        LintMessage(
+            path=match[1],
+            line=int(match[2]),
+            char=int(match[3]) or None,
+            code=LINTER_CODE,
+            severity=LintSeverity.ERROR,
+            name="editorconfig",
+            original=None,
+            replacement=None,
+            description=match[4],
         )
+        for match in RESULTS_RE.finditer("\n".join((stdout, stderr)))
+    ]
+    if not messages and proc.returncode == 1:
+        return [
+            LintMessage(
+                path=None,
+                line=None,
+                char=None,
+                code=LINTER_CODE,
+                severity=LintSeverity.ERROR,
+                name="parse-failed",
+                original=None,
+                replacement=None,
+                description=f"Could not parse ec GCC output:\n{stdout}\n{stderr}",
+            )
+        ]
+
     return messages
 
 

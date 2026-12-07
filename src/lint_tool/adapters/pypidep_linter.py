@@ -9,6 +9,7 @@ from typing import Any, Optional
 
 import tomlkit
 from packaging.requirements import InvalidRequirement, Requirement
+from tomlkit.exceptions import ParseError as TOMLParseError
 
 
 def check_file(filename: str) -> list[dict[str, Any]]:
@@ -25,7 +26,7 @@ def check_file(filename: str) -> list[dict[str, Any]]:
                 requirements.extend((None, item) for item in group)
         else:
             requirements = list(enumerate(content.splitlines(), 1))
-    except (OSError, ValueError, tomlkit.exceptions.ParseError) as error:
+    except (OSError, ValueError, TOMLParseError) as error:
         return [_message(filename, None, str(error))]
     messages = []
     for line, text in requirements:

@@ -14,14 +14,14 @@ from pathlib import Path
 from typing import NamedTuple
 
 from lint_tool.adapters._linter.host import host_root
+
 from packaging.requirements import Requirement
 from packaging.version import Version
-
 
 if sys.version_info >= (3, 11):
     import tomllib
 else:
-    import tomli as tomllib  # type: ignore[import-not-found]
+    import tomli as tomllib
 
 
 LINTER_CODE = "CMAKE_MINIMUM_REQUIRED"
@@ -135,8 +135,7 @@ def check_requirement(
                 str(path),
                 line=line,
                 message=(
-                    f"CMake minimum version must be at least {floor}, "
-                    f"but found {spec}."
+                    f"CMake minimum version must be at least {floor}, but found {spec}."
                 ),
             )
 

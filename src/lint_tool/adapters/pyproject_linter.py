@@ -13,11 +13,10 @@ from typing import NamedTuple
 from packaging.specifiers import SpecifierSet
 from packaging.version import Version
 
-
 if sys.version_info >= (3, 11):
     import tomllib
 else:
-    import tomli as tomllib  # type: ignore[import-not-found]
+    import tomli as tomllib
 
 
 class LintSeverity(str, Enum):
@@ -61,6 +60,11 @@ def format_error_message(
 
 
 def check_file(filename: str) -> list[LintMessage]:
+    """Validate the ``[project]`` table of one ``pyproject.toml`` file.
+
+    Checks ``requires-python`` and, when it is set, that ``classifiers`` is a
+    duplicate-free array of strings. Stops at the first problem found.
+    """
     path = Path(filename).absolute()
     try:
         pyproject = tomllib.loads(path.read_text(encoding="utf-8"))
@@ -97,7 +101,8 @@ def check_file(filename: str) -> list[LintMessage]:
                         filename,
                         message=(
                             "'project.requires-python' must only specify "
-                            f"Python {python_major} versions, but found {specifier.version}."
+                            f"Python {python_major} versions, "
+                            f"but found {specifier.version}."
                         ),
                     )
                 ]
@@ -163,7 +168,9 @@ def check_file(filename: str) -> list[LintMessage]:
         #     for c in classifiers
         #     if (
         #         c.startswith("Programming Language :: Python :: ")
-        #         and not c.endswith((f":: {python_major}", f":: {python_major} :: Only"))
+        #         and not c.endswith(
+        #             (f":: {python_major}", f":: {python_major} :: Only")
+        #         )
         #     )
         # ]
         # if python_version_classifiers:
@@ -172,7 +179,10 @@ def check_file(filename: str) -> list[LintMessage]:
         #         f"Programming Language :: Python :: {v}"
         #         for v in supported_python_versions
         #     }
-        #     if python_version_classifier_set != supported_python_version_classifier_set:
+        #     if (
+        #         python_version_classifier_set
+        #         != supported_python_version_classifier_set
+        #     ):
         #         missing_classifiers = sorted(
         #             supported_python_version_classifier_set
         #             - python_version_classifier_set
@@ -186,7 +196,8 @@ def check_file(filename: str) -> list[LintMessage]:
         #                 format_error_message(
         #                     filename,
         #                     message=(
-        #                         "'project.classifiers' is missing the following classifier(s):\n"
+        #                         "'project.classifiers' is missing the "
+        #                         "following classifier(s):\n"
         #                         + "\n".join(f"  {c!r}" for c in missing_classifiers)
         #                     ),
         #                 )
@@ -196,7 +207,8 @@ def check_file(filename: str) -> list[LintMessage]:
         #                 format_error_message(
         #                     filename,
         #                     message=(
-        #                         "'project.classifiers' contains extra classifier(s):\n"
+        #                         "'project.classifiers' contains extra "
+        #                         "classifier(s):\n"
         #                         + "\n".join(f"  {c!r}" for c in extra_classifiers)
         #                     ),
         #                 )

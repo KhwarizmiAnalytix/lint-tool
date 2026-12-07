@@ -150,7 +150,7 @@ def run_linter(
     """Run my-linter on files."""
     if not file_paths:
         return 0
-    
+
     try:
         result = subprocess.run(
             [config.binary, *file_paths],
@@ -183,7 +183,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="my-linter adapter")
     parser.add_argument("--binary", default="my-linter", help="Path to linter binary")
     parser.add_argument("files", nargs="*", help="Files to lint")
-    
+
     args = parser.parse_args()
     config = my_linter.MyLinterConfig(binary=args.binary)
     return my_linter.run_linter(config, args.files)
@@ -205,10 +205,10 @@ from lint_tool.adapters import my_linter
 def test_basic_linting(tmp_path):
     test_file = tmp_path / "test.py"
     test_file.write_text("print('hello')")
-    
+
     config = my_linter.MyLinterConfig()
     result = my_linter.run_linter(config, [str(test_file)])
-    
+
     assert isinstance(result, int)
     assert result in (0, 1)  # Success or failure
 ```

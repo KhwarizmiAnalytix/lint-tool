@@ -11,7 +11,6 @@ import sys
 from enum import Enum
 from typing import NamedTuple
 
-
 NEWLINE = 10  # ASCII "\n"
 CARRIAGE_RETURN = 13  # ASCII "\r"
 LINTER_CODE = "NEWLINE"
@@ -37,6 +36,11 @@ class LintMessage(NamedTuple):
 
 
 def check_file(filename: str) -> LintMessage | None:
+    """Report a trailing blank line or DOS line endings in one file.
+
+    Returns ``None`` for a clean or empty file. When the file decodes as UTF-8,
+    the message carries a replacement that fixes it.
+    """
     logging.debug("Checking file %s", filename)
 
     with open(filename, "rb") as f:
@@ -57,7 +61,10 @@ def check_file(filename: str) -> LintMessage | None:
             name="testestTrailing newline",
             original=None,
             replacement=None,
-            description="Trailing newline found. Run `lintrunner --take NEWLINE -a` to apply changes.",
+            description=(
+                "Trailing newline found. "
+                "Run `lintrunner --take NEWLINE -a` to apply changes."
+            ),
         )
 
     if len(lines[-1]) == 1 and lines[-1][0] == NEWLINE:
@@ -73,7 +80,9 @@ def check_file(filename: str) -> LintMessage | None:
                 name="Decoding failure",
                 original=None,
                 replacement=None,
-                description=f"utf-8 decoding failed due to {err.__class__.__name__}:\n{err}",
+                description=(
+                    f"utf-8 decoding failed due to {err.__class__.__name__}:\n{err}"
+                ),
             )
 
         return LintMessage(
@@ -85,7 +94,10 @@ def check_file(filename: str) -> LintMessage | None:
             name="Trailing newline",
             original=original,
             replacement=original.rstrip("\n") + "\n",
-            description="Trailing newline found. Run `lintrunner --take NEWLINE -a` to apply changes.",
+            description=(
+                "Trailing newline found. "
+                "Run `lintrunner --take NEWLINE -a` to apply changes."
+            ),
         )
     has_changes = False
     original_lines: list[bytes] | None = None
@@ -111,7 +123,9 @@ def check_file(filename: str) -> LintMessage | None:
                 name="Decoding failure",
                 original=None,
                 replacement=None,
-                description=f"utf-8 decoding failed due to {err.__class__.__name__}:\n{err}",
+                description=(
+                    f"utf-8 decoding failed due to {err.__class__.__name__}:\n{err}"
+                ),
             )
         return LintMessage(
             path=filename,
@@ -122,7 +136,10 @@ def check_file(filename: str) -> LintMessage | None:
             name="DOS newline",
             original=original,
             replacement=replacement,
-            description="DOS newline found. Run `lintrunner --take NEWLINE -a` to apply changes.",
+            description=(
+                "DOS newline found. "
+                "Run `lintrunner --take NEWLINE -a` to apply changes."
+            ),
         )
 
     return None

@@ -182,5 +182,5 @@ lint-tool aims to comply with:
 
 ---
 
-**Last Updated:** 2026-09-24  
+**Last Updated:** 2026-09-24
 **Version:** lint-tool 2026.9.14+

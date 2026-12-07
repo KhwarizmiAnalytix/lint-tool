@@ -19,8 +19,8 @@ from enum import Enum
 from pathlib import Path
 from typing import NamedTuple
 
-
 IS_WINDOWS: bool = os.name == "nt"
+
 
 def _is_under_third_party(path: str) -> bool:
     """True if path is inside ThirdParty/ (never format vendored CMake)."""
@@ -107,7 +107,11 @@ def check_file(
     retries: int,
     timeout: int,
 ) -> list[LintMessage]:
-    """Check a CMake file with cmake-format."""
+    """Compare one CMake file with its cmake-format output.
+
+    Third-party files are skipped. A difference is returned as a warning that
+    carries the formatted replacement.
+    """
     if _is_under_third_party(filename):
         return []
     try:
@@ -148,9 +152,7 @@ def check_file(
                 name="command-failed",
                 original=None,
                 replacement=None,
-                description=(
-                    f"Failed due to {err.__class__.__name__}:\n{err}"
-                ),
+                description=(f"Failed due to {err.__class__.__name__}:\n{err}"),
             )
         ]
 
@@ -195,7 +197,10 @@ def check_file(
 
 
 def main() -> None:
-    """Main entry point for the linter."""
+    """Check each CMake file with cmake-format and print JSON messages.
+
+    A missing config file is reported as an ``init-error`` message.
+    """
     parser = argparse.ArgumentParser(
         description="Format files with cmake-format.",
         fromfile_prefix_chars="@",
@@ -283,4 +288,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

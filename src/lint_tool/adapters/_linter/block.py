@@ -5,12 +5,12 @@ import itertools
 import token
 from enum import Enum
 from functools import cached_property, total_ordering
-from typing import TYPE_CHECKING, Any, Optional
-
+from typing import Any, Optional, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence
     from tokenize import TokenInfo
+
     from typing_extensions import Self
 
 

@@ -14,7 +14,6 @@ from typing import NamedTuple
 
 from lint_tool.adapters._linter.host import compile_commands_dir
 
-
 LINTER_CODE = "CPPCHECK"
 
 TEMPLATE = "{file}:{line}:{column}: {severity}: {message} [{id}]"

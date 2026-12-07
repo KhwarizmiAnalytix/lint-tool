@@ -12,7 +12,6 @@ import time
 from enum import Enum
 from typing import NamedTuple
 
-
 LINTER_CODE = "ACTIONLINT"
 
 
@@ -72,7 +71,8 @@ def check_file(
             [
                 binary,
                 "-ignore",
-                '"runs-on" section must be sequence node but got mapping node with "!!map" tag',
+                '"runs-on" section must be sequence node '
+                'but got mapping node with "!!map" tag',
                 "-ignore",
                 'input "freethreaded" is not defined in action "actions/setup-python@v',
                 file,

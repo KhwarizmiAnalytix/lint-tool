@@ -10,7 +10,6 @@ import time
 from enum import Enum
 from typing import NamedTuple
 
-
 LINTER_CODE = "SHELLCHECK"
 
 
@@ -108,7 +107,9 @@ if __name__ == "__main__":
             name="command-failed",
             original=None,
             replacement=None,
-            description="shellcheck is not installed, did you forget to run `lintrunner init`?",
+            description=(
+                "shellcheck is not installed, did you forget to run `lintrunner init`?"
+            ),
         )
         print(json.dumps(err_msg._asdict()), flush=True)
         sys.exit(0)

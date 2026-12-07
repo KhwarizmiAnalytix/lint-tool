@@ -120,6 +120,11 @@ def check_files(
 ) -> list[LintMessage]:
     # dmypy has a bug where it won't pick up changes if you pass it absolute
     # file names, see https://github.com/python/mypy/issues/16768
+    """Run mypy from the current interpreter on the files.
+
+    Relative config paths resolve against the host repository. Findings and
+    mypy internal errors are both returned as lint messages.
+    """
     filenames = [os.path.relpath(f) for f in filenames]
     # Normalize config to absolute path (relative to repo root if needed)
     cfg_path = Path(config)

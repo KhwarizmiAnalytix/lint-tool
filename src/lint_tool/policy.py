@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Optional, Sequence
 
 import tomlkit
+from tomlkit.exceptions import ParseError as TOMLParseError
 from tomlkit.items import Table
 
 PROFILE = files("lint_tool").joinpath("profiles/logging")
@@ -122,7 +123,7 @@ def check(root: Path) -> list[Finding]:
                 findings.append(
                     Finding(str(path), "Conflicting local lint configuration")
                 )
-    except (OSError, ValueError, tomlkit.exceptions.ParseError) as error:
+    except (OSError, ValueError, TOMLParseError) as error:
         findings.append(Finding(str(root), str(error)))
     return findings
 
@@ -196,7 +197,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 if args.action == "sync"
                 else check(root)
             )
-        except (OSError, ValueError, tomlkit.exceptions.ParseError) as error:
+        except (OSError, ValueError, TOMLParseError) as error:
             findings = [Finding(str(root), str(error))]
             failed = True
         if args.action != "sync" or args.dry_run:
@@ -220,8 +221,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 result = subprocess.run(
                     [
                         shutil.which("lintrunner") or "lintrunner",
-                        "--configs",
-                        ".lintrunner.toml",
+                        # One token: a separate value would let lintrunner
+                        # read a following subcommand such as `init` as a
+                        # second config file.
+                        "--configs=.lintrunner.toml",
                         *lint_args,
                     ],
                     cwd=root,

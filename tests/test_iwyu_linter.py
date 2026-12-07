@@ -36,11 +36,11 @@ def test_parse_report_extracts_add_and_remove() -> None:
     adds = [m for m in messages if m.name == "missing-include"]
     removes = [m for m in messages if m.name == "extra-include"]
     assert len(adds) == 1
-    assert "string" in adds[0].description
+    assert "string" in (adds[0].description or "")
     assert adds[0].line is None
     assert len(removes) == 2
     assert removes[0].line == 10
-    assert "map" in removes[0].description
+    assert "map" in (removes[0].description or "")
     assert removes[1].line is None  # no "// lines" comment present
 
 

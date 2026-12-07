@@ -46,7 +46,7 @@ are recorded in `src/lint_tool/profiles/logging/manifest.json`.
 
 ```bash
 # Until 2026.12.7 is released, install the implementation from its versioned policy tag.
-python -m pip install "lint-tool @ git+https://github.com/KhwarizmiAnalytix/lint-tool.git@logging-policy-v1"
+python -m pip install "lint-tool @ git+https://github.com/KhwarizmiAnalytix/lint-tool.git@logging-policy-v2"
 
 # Preview and apply the shared policy. Review the resulting git diff.
 lint-tool policy sync --dry-run ../Logging ../Memory
@@ -99,7 +99,7 @@ checks. Existing copyright/license notices are preserved by synchronization.
 To update the standard, change Logging first, copy the changed managed files
 and tool tables into the packaged profile, update the profile version/provenance,
 run the tests, and release `lint-tool`. Then run `policy sync` in consumers.
-The shared CI bootstrap uses the versioned Git tag `logging-policy-v1`, so it
+The shared CI bootstrap uses the versioned Git tag `logging-policy-v2`, so it
 does not depend on a mutable development branch or an unpublished PyPI version.
 Publish future policy snapshots under new tags and synchronize consumers together.
 
@@ -456,5 +456,5 @@ GPL-3.0-or-later. See [LICENSE](./LICENSE) for details.
 
 ---
 
-**Made with ❤️ by [KhwarizmiAnalytix](https://github.com/KhwarizmiAnalytix)**  
+**Made with ❤️ by [KhwarizmiAnalytix](https://github.com/KhwarizmiAnalytix)**
 Professional linting for professional code.

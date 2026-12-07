@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 TODO
 """
@@ -11,7 +10,7 @@ import os.path
 from enum import Enum
 from typing import NamedTuple
 
-import ruamel.yaml  # type: ignore[import]
+import ruamel.yaml
 
 
 class LintSeverity(str, Enum):
@@ -50,7 +49,7 @@ if __name__ == "__main__":
         with open(fn) as f:
             contents = f.read()
 
-        yaml = ruamel.yaml.YAML()  # type: ignore[attr-defined]
+        yaml = ruamel.yaml.YAML()
         try:
             r = yaml.load(contents)
         except Exception as err:
@@ -79,7 +78,10 @@ if __name__ == "__main__":
                 if job.get("secrets") != "inherit":
                     desc = "missing 'secrets: inherit' field"
                     if job.get("secrets") is not None:
-                        desc = "has 'secrets' field which is not standard form 'secrets: inherit'"
+                        desc = (
+                            "has 'secrets' field which is not "
+                            "standard form 'secrets: inherit'"
+                        )
                     msg = LintMessage(
                         path=fn,
                         line=job.lc.line,

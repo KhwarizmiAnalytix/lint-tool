@@ -90,6 +90,11 @@ def check_file(
     timeout: int,
     config: str | None = None,
 ) -> list[LintMessage]:
+    """Compare one file with its clang-format output.
+
+    A difference is returned as a message carrying the formatted replacement;
+    timeouts and command failures are returned as messages too.
+    """
     try:
         with open(filename, "rb") as f:
             original = f.read()
@@ -158,12 +163,19 @@ def check_file(
             name="format",
             original=original.decode("utf-8"),
             replacement=replacement.decode("utf-8"),
-            description="See https://clang.llvm.org/docs/ClangFormat.html.\nRun `lintrunner -a` to apply this patch.",
+            description=(
+                "See https://clang.llvm.org/docs/ClangFormat.html.\n"
+                "Run `lintrunner -a` to apply this patch."
+            ),
         )
     ]
 
 
 def main() -> None:
+    """Format each file with clang-format and print JSON lint messages.
+
+    A missing binary is reported as an ``init-error`` message with exit status 0.
+    """
     parser = argparse.ArgumentParser(
         description="Format files with clang-format.",
         fromfile_prefix_chars="@",

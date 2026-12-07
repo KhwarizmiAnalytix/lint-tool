@@ -52,7 +52,7 @@ class LintMessage(NamedTuple):
     description: str | None
 
 
-# xsigma/core/DispatchKey.cpp:281:26: error: 'k' used after it was moved [bugprone-use-after-move]
+# xsigma/core/Key.cpp:281:26: error: 'k' used after move [bugprone-use-after-move]
 RESULTS_RE: re.Pattern[str] = re.compile(
     r"""(?mx)
     ^
@@ -153,11 +153,9 @@ HEADER_EXTENSIONS = (".h", ".hxx", ".hpp")
 _EXCLUDE_HEADER_FILTER_MIN_MAJOR = 19
 
 
+@lru_cache(maxsize=None)
 def clang_tidy_major_version(binary: str) -> int:
     """Return clang-tidy's major version, or 0 if it cannot be parsed."""
-    cached = getattr(clang_tidy_major_version, "_cache", None)
-    if cached is not None:
-        return cached
     try:
         out = subprocess.check_output(
             [binary, "--version"],
@@ -165,11 +163,9 @@ def clang_tidy_major_version(binary: str) -> int:
             stderr=subprocess.STDOUT,
         )
     except (OSError, subprocess.CalledProcessError):
-        clang_tidy_major_version._cache = 0
         return 0
     match = re.search(r"version\s+(\d+)", out)
     major = int(match.group(1)) if match else 0
-    clang_tidy_major_version._cache = major
     return major
 
 
@@ -204,6 +200,12 @@ def check_file(
     # files, and surfaces header findings via --header-filter as a side
     # effect of that -- never by compiling a header standalone. Match that:
     # skip headers with no TU of their own rather than guess.
+    """Run clang-tidy on one translation unit and keep findings in the host repo.
+
+    Headers without a compilation database entry are skipped, since they are
+    checked through the sources that include them. A non-zero exit with no
+    parsed finding is reported as ``compile-error``.
+    """
     if (
         filename.endswith(HEADER_EXTENSIONS)
         and str(Path(filename).resolve()) not in compiled_files
@@ -245,33 +247,30 @@ def check_file(
         ]
     stdout_text = proc.stdout.decode()
     lint_messages = []
-    try:
-        # Change the current working directory to the build directory, since
-        # clang-tidy will report files relative to the build directory.
-        saved_cwd = os.getcwd()
-        os.chdir(build_dir)
-
-        for match in RESULTS_RE.finditer(stdout_text):
-            # Convert the reported path to an absolute path.
-            abs_path = str(Path(match["file"]).resolve())
-            if not abs_path.startswith(str(host_root())):
-                continue
-            message = LintMessage(
-                path=abs_path,
-                name=match["code"],
-                description=match["message"],
-                line=int(match["line"]),
-                char=int(match["column"])
-                if match["column"] is not None and not match["column"].startswith("-")
-                else None,
-                code="CLANGTIDY",
-                severity=severities.get(match["severity"], LintSeverity.ERROR),
-                original=None,
-                replacement=None,
-            )
-            lint_messages.append(message)
-    finally:
-        os.chdir(saved_cwd)
+    root = host_root()
+    for match in RESULTS_RE.finditer(stdout_text):
+        # clang-tidy reports relative paths from the build directory. Resolve
+        # them without changing cwd, which is shared by all worker threads.
+        reported_path = Path(match["file"])
+        if not reported_path.is_absolute():
+            reported_path = build_dir / reported_path
+        abs_path = reported_path.resolve()
+        if not abs_path.is_relative_to(root):
+            continue
+        message = LintMessage(
+            path=str(abs_path),
+            name=match["code"],
+            description=match["message"],
+            line=int(match["line"]),
+            char=int(match["column"])
+            if match["column"] is not None and not match["column"].startswith("-")
+            else None,
+            code="CLANGTIDY",
+            severity=severities.get(match["severity"], LintSeverity.ERROR),
+            original=None,
+            replacement=None,
+        )
+        lint_messages.append(message)
 
     # clang-tidy exits non-zero when it couldn't actually compile the file --
     # typically because --build_dir's compile_commands.json has no entry (or a
@@ -314,6 +313,11 @@ def check_file(
 
 
 def main() -> None:
+    """Check the files with clang-tidy in parallel and print JSON messages.
+
+    A missing binary or compilation database is reported as a
+    ``command-failed`` message with exit status 0.
+    """
     parser = argparse.ArgumentParser(
         description="clang-tidy wrapper linter.",
         fromfile_prefix_chars="@",

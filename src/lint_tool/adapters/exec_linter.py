@@ -12,7 +12,6 @@ import sys
 from enum import Enum
 from typing import NamedTuple
 
-
 LINTER_CODE = "EXEC"
 
 
@@ -47,7 +46,10 @@ def check_file(filename: str) -> LintMessage | None:
             name="executable-permissions",
             original=None,
             replacement=None,
-            description="This file has executable permission; please remove it by using `chmod -x`.",
+            description=(
+                "This file has executable permission; "
+                "please remove it by using `chmod -x`."
+            ),
         )
     return None
 

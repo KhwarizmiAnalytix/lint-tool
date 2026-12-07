@@ -2,15 +2,21 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
 
 from lint_tool.adapters import mypy_linter
 
 
-def test_mypy_uses_the_adapter_interpreter(tmp_path, monkeypatch):
+def test_mypy_uses_the_adapter_interpreter(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     commands = []
     monkeypatch.setattr(mypy_linter, "host_root", lambda: tmp_path)
 
-    def run(command, **kwargs):
+    def run(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
         commands.append(command)
         return subprocess.CompletedProcess(command, 0, b"", b"")
 
@@ -22,10 +28,12 @@ def test_mypy_uses_the_adapter_interpreter(tmp_path, monkeypatch):
     assert commands[1][3] == f"--config={tmp_path / 'mypy-strict.ini'}"
 
 
-def test_mypy_missing_tool_reports_json_protocol_error(tmp_path, monkeypatch):
+def test_mypy_missing_tool_reports_json_protocol_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setattr(mypy_linter, "host_root", lambda: tmp_path)
 
-    def missing(*args, **kwargs):
+    def missing(*args: object, **kwargs: object) -> None:
         raise FileNotFoundError("missing Python")
 
     monkeypatch.setattr(mypy_linter, "run_command", missing)

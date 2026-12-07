@@ -1,11 +1,10 @@
 from __future__ import annotations
 
 import token
-from typing import TYPE_CHECKING, NamedTuple
+from typing import NamedTuple, TYPE_CHECKING
 
-from . import EMPTY_TOKENS, ParseError
+from ._base import EMPTY_TOKENS, ParseError
 from .block import Block
-
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

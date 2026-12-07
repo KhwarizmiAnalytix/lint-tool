@@ -5,8 +5,7 @@ import json
 import sys
 from functools import cached_property
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
-
+from typing import Any, cast, TYPE_CHECKING
 
 _FILE = Path(__file__).absolute()
 _PATH = [Path(p).absolute() for p in sys.path]
@@ -42,6 +41,12 @@ METHOD_OVERRIDE_HINT = (
 
 
 class DocstringLinter(_linter.FileLinter):
+    """Require docstrings on long Python classes and functions.
+
+    Blocks listed in the grandfather file are tolerated while they do not grow
+    beyond the allowed margin.
+    """
+
     linter_name = "docstring_linter"
     description = DESCRIPTION
     is_fixer = False
@@ -61,17 +66,17 @@ class DocstringLinter(_linter.FileLinter):
         self._write_grandfather()
         return success
 
-    def _lint(self, pf: _linter.PythonFile) -> Iterator[_linter.LintResult]:
-        if (p := str(pf.path)) in self.path_to_blocks:
+    def _lint(self, python_file: _linter.PythonFile) -> Iterator[_linter.LintResult]:
+        if (p := str(python_file.path)) in self.path_to_blocks:
             print("Repeated file", p, file=sys.stderr)
             return
 
-        blocks = pf.blocks
-        bad = {b for b in blocks if self._is_bad_block(b, pf)}
+        blocks = python_file.blocks
+        bad = {b for b in blocks if self._is_bad_block(b, python_file)}
         bad = self._dont_require_constructor_and_class_docs(blocks, bad)
-        gf = self._grandfathered(pf.path, bad)
+        gf = self._grandfathered(python_file.path, bad)
 
-        yield from (self._block_result(b, pf) for b in sorted(bad - gf))
+        yield from (self._block_result(b, python_file) for b in sorted(bad - gf))
 
         def as_data(b: _linter.Block) -> dict[str, Any]:
             status = "grandfather" if b in gf else "bad" if b in bad else "good"
@@ -86,7 +91,7 @@ class DocstringLinter(_linter.FileLinter):
     def _grandfather(self) -> dict[str, dict[str, Any]]:
         try:
             with open(self.args.grandfather) as fp:
-                return json.load(fp)  # type: ignore[no-any-return]
+                return cast(dict[str, dict[str, Any]], json.load(fp))
         except FileNotFoundError:
             return {}
         except Exception as e:
@@ -203,10 +208,11 @@ def make_terse(
 
     for b in blocks:
         root = f"{b['category']} {b['full_name']}"
-        for i in itertools.count():
-            name = root + bool(i) * f"[{i + 1}]"
+        name = root
+        for i in itertools.count(2):
             if name not in result:
                 break
+            name = f"{root}[{i}]"
 
         d = {
             "docstring_len": len(b["docstring"]),

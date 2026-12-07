@@ -3,14 +3,13 @@ from __future__ import annotations
 import token
 from functools import cached_property
 from pathlib import Path
-from tokenize import TokenInfo, generate_tokens
+from tokenize import generate_tokens, TokenInfo
 from typing import TYPE_CHECKING
 
-from . import EMPTY_TOKENS, NO_TOKEN, ParseError
+from ._base import EMPTY_TOKENS, NO_TOKEN, ParseError
 from .blocks import blocks
 from .host import host_root
 from .sets import LineWithSets
-
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -21,6 +20,12 @@ if TYPE_CHECKING:
 
 
 class PythonFile:
+    """Lazily tokenized view of one Python source file.
+
+    Tokens, logical lines, blocks and other derived data are computed on first
+    use and cached, so linters only pay for what they inspect.
+    """
+
     contents: str
     lines: list[str]
     path: Path | None
@@ -81,17 +86,17 @@ class PythonFile:
 
     @cached_property
     def import_lines(self) -> list[list[int]]:
-        froms, imports = [], []
+        from_lines, import_lines = [], []
         for i, (t, *_) in enumerate(self.token_lines):
             if t.type == token.INDENT:
                 break
             if t.type == token.NAME:
                 if t.string == "from":
-                    froms.append(i)
+                    from_lines.append(i)
                 elif t.string == "import":
-                    imports.append(i)
+                    import_lines.append(i)
 
-        return [froms, imports]
+        return [from_lines, import_lines]
 
     @cached_property
     def opening_comment_lines(self) -> int:
@@ -146,12 +151,12 @@ class PythonFile:
 
     @cached_property
     def insert_import_line(self) -> int | None:
-        froms, imports = self.import_lines
-        for i in froms + imports:
+        from_lines, plain_lines = self.import_lines
+        for i in from_lines + plain_lines:
             tl = self.token_lines[i]
             if any(i.type == token.NAME and i.string == "OrderedSet" for i in tl):
                 return None
-        if section := froms or imports:
+        if section := from_lines or plain_lines:
             return self._lines_with_sets[section[-1]].tokens[-1].start[0] + 1
         return self.opening_comment_lines + 1
 

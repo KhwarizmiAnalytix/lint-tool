@@ -1,5 +1,6 @@
 """
-This linter ensures that users don't set a SHA hash checksum in Bazel for the http_archive.
+This linter ensures that users don't set a SHA hash checksum in Bazel for
+the http_archive.
 Although the security practice of setting the checksum is good, it doesn't work when the
 archive is downloaded from some sites like GitHub because it can change. Specifically,
 GitHub gives no guarantee to keep the same value forever. Check for more details at
@@ -16,7 +17,6 @@ import sys
 from enum import Enum
 from typing import NamedTuple
 from urllib.parse import urlparse
-
 
 LINTER_CODE = "BAZEL_LINTER"
 SHA256_REGEX = re.compile(r"\s*sha256\s*=\s*['\"](?P<sha256>[a-zA-Z0-9]{64})['\"]\s*,")
@@ -151,7 +151,10 @@ def check_bazel(
                 name="format",
                 original=original,
                 replacement=replacement,
-                description="Found redundant SHA checksums. Run `lintrunner -a` to apply this patch.",
+                description=(
+                    "Found redundant SHA checksums. "
+                    "Run `lintrunner -a` to apply this patch."
+                ),
             )
         ]
 

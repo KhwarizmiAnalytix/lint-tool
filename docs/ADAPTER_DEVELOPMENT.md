@@ -90,7 +90,7 @@ class MyLinterConfig:
         fix: bool = False,
     ):
         """Initialize configuration.
-        
+
         Args:
             binary: Path to linter binary
             config: Path to config file
@@ -107,12 +107,12 @@ def run_linter(
     **kwargs,
 ) -> int:
     """Run my-linter on files.
-    
+
     Args:
         config: Linter configuration
         file_paths: Files to lint
         **kwargs: Additional arguments (environment, etc.)
-    
+
     Returns:
         Exit code (0 = success, 1 = issues found, 2 = error)
     """
@@ -467,7 +467,7 @@ class TestMyLinter:
 
     def test_feature_description(self, tmp_file):
         """Test specific feature.
-        
+
         Given: A file with [specific content]
         When: We run the linter
         Then: We expect [specific behavior]

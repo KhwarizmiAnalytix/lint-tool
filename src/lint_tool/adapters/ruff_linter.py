@@ -14,7 +14,6 @@ import sys
 import time
 from typing import Any, BinaryIO
 
-
 LINTER_CODE = "RUFF"
 SYNTAX_ERROR = "E999"
 IS_WINDOWS: bool = os.name == "nt"
@@ -31,7 +30,10 @@ class LintSeverity(str, enum.Enum):
 
 @dataclasses.dataclass(frozen=True)
 class LintMessage:
-    """A lint message defined by https://docs.rs/lintrunner/latest/lintrunner/lint_message/struct.LintMessage.html."""
+    """A lint message as defined by lintrunner.
+
+    See https://docs.rs/lintrunner/latest/lintrunner/lint_message/
+    """
 
     path: str | None
     line: int | None
@@ -216,6 +218,11 @@ def check_files(
     explain: bool,
     show_disable: bool,
 ) -> list[LintMessage]:
+    """Run ``ruff check`` once over the files and return one message per finding.
+
+    ``severities`` overrides the default severity by rule code. A failed ruff
+    run is returned as a single ``command-failed`` message.
+    """
     try:
         proc = run_command(
             [
@@ -363,14 +370,21 @@ def check_file_for_fixes(
 
 
 def main() -> None:
+    """Report ruff findings, then suggest fixes for the files that have them.
+
+    ``--no-fix`` limits the run to reporting.
+    """
     parser = argparse.ArgumentParser(
-        description=f"Ruff linter. Linter code: {LINTER_CODE}. Use with RUFF-FIX to auto-fix issues.",
+        description=(
+            f"Ruff linter. Linter code: {LINTER_CODE}. "
+            "Use with RUFF-FIX to auto-fix issues."
+        ),
         fromfile_prefix_chars="@",
     )
     parser.add_argument(
         "--config",
         default=None,
-        help="Path to the `pyproject.toml` or `ruff.toml` file to use for configuration",
+        help="Path to the `pyproject.toml` or `ruff.toml` configuration file",
     )
     parser.add_argument(
         "--explain",
@@ -391,7 +405,10 @@ def main() -> None:
     parser.add_argument(
         "--severity",
         action="append",
-        help="map code to severity (e.g. `F401:advice`). This option can be used multiple times.",
+        help=(
+            "map code to severity (e.g. `F401:advice`). "
+            "This option can be used multiple times."
+        ),
     )
     parser.add_argument(
         "--no-fix",

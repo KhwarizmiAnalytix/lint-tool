@@ -2,8 +2,7 @@ import token
 from collections.abc import Sequence
 from tokenize import TokenInfo
 
-from . import NO_TOKEN, ParseError
-
+from ._base import NO_TOKEN, ParseError
 
 FSTRING_START: int = getattr(token, "FSTRING_START", NO_TOKEN)
 FSTRING_END: int = getattr(token, "FSTRING_END", NO_TOKEN)

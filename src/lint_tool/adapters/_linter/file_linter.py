@@ -7,11 +7,10 @@ from functools import cached_property
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from . import ParseError
+from ._base import ParseError
 from .argument_parser import ArgumentParser
 from .messages import LintResult
 from .python_file import PythonFile
-
 
 if TYPE_CHECKING:
     from argparse import Namespace

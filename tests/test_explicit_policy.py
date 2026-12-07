@@ -1,6 +1,12 @@
 from __future__ import annotations
 
+import os
 import subprocess
+from pathlib import Path
+from typing import Any
+
+import pytest
+import usort
 
 from lint_tool.adapters import (
     clangformat_linter,
@@ -10,12 +16,14 @@ from lint_tool.adapters import (
 )
 
 
-def test_clangformat_selects_explicit_root_style(tmp_path, monkeypatch):
+def test_clangformat_selects_explicit_root_style(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     source = tmp_path / "example.cpp"
     source.write_bytes(b"int value;\n")
     commands = []
 
-    def run(command, **kwargs):
+    def run(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
         commands.append(command)
         return subprocess.CompletedProcess(command, 0, source.read_bytes(), b"")
 
@@ -29,12 +37,14 @@ def test_clangformat_selects_explicit_root_style(tmp_path, monkeypatch):
     assert commands[1] == ["clang-format", str(source)]
 
 
-def test_clangtidy_selects_explicit_root_checks(tmp_path, monkeypatch):
+def test_clangtidy_selects_explicit_root_checks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     source = tmp_path / "example.cpp"
     source.write_text("int value;\n")
     commands = []
 
-    def run(command):
+    def run(command: list[str]) -> subprocess.CompletedProcess[bytes]:
         commands.append(command)
         return subprocess.CompletedProcess(command, 0, b"", b"")
 
@@ -50,10 +60,40 @@ def test_clangtidy_selects_explicit_root_checks(tmp_path, monkeypatch):
     assert f"--config-file={config}" in commands[0]
 
 
-def test_flake8_selects_root_configuration(monkeypatch):
+def test_clangtidy_resolves_relative_findings_without_changing_cwd(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Threaded checks resolve diagnostics without mutating global cwd."""
+    build = tmp_path / "build"
+    build.mkdir()
+    source = tmp_path / "example.cpp"
+    source.touch()
+    monkeypatch.setattr(clangtidy_linter, "host_root", lambda: tmp_path)
+    monkeypatch.setattr(clangtidy_linter, "clang_tidy_major_version", lambda binary: 19)
+    monkeypatch.setattr(clangtidy_linter, "extra_include_args", lambda: [])
+    monkeypatch.setattr(clangtidy_linter, "header_filter_regex", lambda: "include")
+
+    def run(command: list[str]) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.CompletedProcess(
+            command, 1, b"../example.cpp:3:2: error: finding [example-check]\n", b""
+        )
+
+    def unexpected_chdir(path: object) -> None:
+        pytest.fail(f"clang-tidy changed global cwd to {path}")
+
+    monkeypatch.setattr(clangtidy_linter, "run_command", run)
+    monkeypatch.setattr(os, "chdir", unexpected_chdir)
+    findings = clangtidy_linter.check_file(str(source), "clang-tidy", build, set())
+    assert len(findings) == 1
+    assert findings[0].path == str(source)
+    assert findings[0].line == 3
+    assert findings[0].description == "finding"
+
+
+def test_flake8_selects_root_configuration(monkeypatch: pytest.MonkeyPatch) -> None:
     commands = []
 
-    def run(command, **kwargs):
+    def run(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
         commands.append(command)
         return subprocess.CompletedProcess(command, 0, "", "")
 
@@ -62,17 +102,17 @@ def test_flake8_selects_root_configuration(monkeypatch):
     assert "--config=.flake8" in commands[0]
 
 
-def test_usort_uses_host_root_instead_of_nested_configuration(tmp_path, monkeypatch):
+def test_usort_uses_host_root_instead_of_nested_configuration(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     roots = []
     monkeypatch.setattr(pyfmt_linter, "REPO_ROOT", tmp_path)
 
-    def find(path):
+    def find(path: Path) -> str:
         roots.append(path)
         return "config"
 
-    monkeypatch.setattr(pyfmt_linter.usort.Config, "find", find)
-    monkeypatch.setattr(
-        pyfmt_linter.usort, "usort_string", lambda content, **kwargs: content
-    )
+    monkeypatch.setattr(usort.Config, "find", find)
+    monkeypatch.setattr(usort, "usort_string", lambda content, **kwargs: content)
     assert pyfmt_linter.run_usort("pass\n", tmp_path / "nested/file.py") == "pass\n"
     assert roots == [tmp_path]

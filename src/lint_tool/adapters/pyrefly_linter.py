@@ -113,6 +113,11 @@ def check_files(
     code: str,
     config: str,
 ) -> list[LintMessage]:
+    """Type-check the project with pyrefly as described by its config file.
+
+    Deprecation findings are dropped and the rest are reported as advice.
+    Command and output-parsing failures are returned as error messages.
+    """
     try:
         pyrefly_commands = [
             "pyrefly",
@@ -179,7 +184,7 @@ def check_files(
                 code=code,
                 severity=LintSeverity.ADVICE,
                 # uncomment and replace when we switch to pyrefly
-                # severity=LintSeverity.ADVICE if error["name"] == "deprecated" else LintSeverity.ERROR,
+                # severity=ADVICE if error["name"] == "deprecated" else ERROR,
                 original=None,
                 replacement=None,
             )

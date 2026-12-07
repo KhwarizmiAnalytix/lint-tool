@@ -6,7 +6,6 @@ import sys
 from enum import Enum
 from typing import NamedTuple
 
-
 LINTER_CODE = "LINTRUNNER_VERSION"
 
 
@@ -54,7 +53,10 @@ if __name__ == "__main__":
             name="command-failed",
             original=None,
             replacement=None,
-            description="Lintrunner is not installed, did you forget to run `make setup-lint && make lint`?",
+            description=(
+                "Lintrunner is not installed, did you forget to run "
+                "`make setup-lint && make lint`?"
+            ),
         )
         sys.exit(0)
 
@@ -73,7 +75,8 @@ if __name__ == "__main__":
             replacement=None,
             description="".join(
                 (
-                    f"Lintrunner is out of date (you have v{toVersionString(curr_version)} ",
+                    "Lintrunner is out of date "
+                    f"(you have v{toVersionString(curr_version)} ",
                     f"instead of v{toVersionString(min_version)}). ",
                     "Please run `pip install lintrunner -U` to update it",
                 )

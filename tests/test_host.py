@@ -47,6 +47,21 @@ def test_compile_commands_dir_explicit(
     host_root.cache_clear()
 
 
+def test_compile_commands_dir_finds_hyphenated_build(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Profiler's documented build-kineto directory participates in discovery."""
+    monkeypatch.setenv("LINTRUNNER_HOST_ROOT", str(tmp_path))
+    host_root.cache_clear()
+    build = tmp_path / "build-kineto"
+    build.mkdir()
+    (build / "compile_commands.json").write_text("[]", encoding="utf-8")
+    try:
+        assert compile_commands_dir() == build
+    finally:
+        host_root.cache_clear()
+
+
 def test_header_filter_uses_existing_source_dirs(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -94,7 +109,9 @@ def test_stdlib_module_names_falls_back_before_python_3_10(
     assert {"os", "sys", "json"} <= names
 
 
-def test_import_policy_allows_first_party_modules(tmp_path, monkeypatch):
+def test_import_policy_allows_first_party_modules(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from lint_tool.adapters import import_linter
 
     package = tmp_path / "src" / "example"
@@ -103,12 +120,16 @@ def test_import_policy_allows_first_party_modules(tmp_path, monkeypatch):
     scripts = tmp_path / "Scripts"
     scripts.mkdir()
     (scripts / "helper.py").touch()
-    monkeypatch.setattr(import_linter._linter, "host_root", lambda: tmp_path)
+    monkeypatch.setattr(
+        "lint_tool.adapters.import_linter._linter.host_root", lambda: tmp_path
+    )
     assert {"example", "helper"} <= import_linter._host_local_modules()
     assert "unrelated_installed_package" not in import_linter._host_local_modules()
 
 
-def test_import_policy_only_allows_declared_installed_dependencies(monkeypatch):
+def test_import_policy_only_allows_declared_installed_dependencies(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     from importlib import metadata
 
     from lint_tool.adapters import import_linter
@@ -132,7 +153,9 @@ def test_import_policy_only_allows_declared_installed_dependencies(monkeypatch):
     assert import_linter._host_dependency_modules() == {"yaml", "pytest"}
 
 
-def test_import_dependency_discovery_before_python_3_10(monkeypatch):
+def test_import_dependency_discovery_before_python_3_10(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     from importlib import metadata
     from types import SimpleNamespace
 
@@ -156,7 +179,9 @@ def test_import_dependency_discovery_before_python_3_10(monkeypatch):
     assert import_linter._host_dependency_modules() == {"yaml"}
 
 
-def test_import_policy_accepts_sibling_module_and_reports_real_line(tmp_path):
+def test_import_policy_accepts_sibling_module_and_reports_real_line(
+    tmp_path: Path,
+) -> None:
     from lint_tool.adapters import import_linter
 
     (tmp_path / "helper.py").touch()

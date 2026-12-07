@@ -8,8 +8,9 @@ import stat
 import sys
 import urllib.error
 import urllib.request
+from importlib.resources import files
 from pathlib import Path
-
+from typing import Any, cast
 
 # String representing the host platform (e.g. Linux, Darwin).
 HOST_PLATFORM = platform.system()
@@ -76,7 +77,8 @@ Deleting %s just to be safe.
     )
     if DRY_RUN:
         logging.critical(
-            "In dry run mode, so not actually deleting the binary. But consider deleting it ASAP!"
+            "In dry run mode, so not actually deleting the binary. "
+            "But consider deleting it ASAP!"
         )
         return False
 
@@ -98,8 +100,9 @@ def download(
     reference_bin_hash: str,
 ) -> bool:
     """
-    Download a platform-appropriate binary if one doesn't already exist at the expected location and verifies
-    that it is the right binary by checking its SHA256 hash against the expected hash.
+    Download a platform-appropriate binary if one doesn't already exist at the
+    expected location and verifies that it is the right binary by checking its
+    SHA256 hash against the expected hash.
     """
     # First check if we need to do anything
     binary_path = Path(output_dir, name)
@@ -139,17 +142,14 @@ def download(
     return True
 
 
-def packaged_s3_config() -> dict:
+def packaged_s3_config() -> dict[str, Any]:
     """Load the binary map shipped with this package."""
-    try:
-        from importlib.resources import files
-    except ImportError:  # pragma: no cover
-        from importlib_resources import files  # type: ignore[no-redef]
-
-    data = files("lint_tool.adapters").joinpath("s3_init_config.json").read_text(
-        encoding="utf-8"
+    data = (
+        files("lint_tool.adapters")
+        .joinpath("s3_init_config.json")
+        .read_text(encoding="utf-8")
     )
-    return json.loads(data)
+    return cast(dict[str, Any], json.loads(data))
 
 
 if __name__ == "__main__":
@@ -206,10 +206,12 @@ if __name__ == "__main__":
         config = packaged_s3_config()
     config = config[args.linter]
     if HOST_PLATFORM == "Windows":
-        logging.info("Windows detected. Skipping binary download and using system clang-format.")
+        logging.info(
+            "Windows detected. Skipping binary download and using system clang-format."
+        )
         sys.exit(0)
 
-    # Allow processor specific binaries for platform (namely Intel and M1 binaries for MacOS)
+    # Allow processor specific binaries (namely Intel and M1 binaries for MacOS)
     host_platform = HOST_PLATFORM if HOST_PLATFORM in config else HOST_PLATFORM_ARCH
     # If the host platform is not in platform_to_hash, it is unsupported.
     if host_platform not in config:

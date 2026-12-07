@@ -5,9 +5,8 @@ import token
 from functools import cached_property
 from typing import TYPE_CHECKING
 
-from . import EMPTY_TOKENS
+from ._base import EMPTY_TOKENS
 from .bracket_pairs import bracket_pairs
-
 
 if TYPE_CHECKING:
     from tokenize import TokenInfo

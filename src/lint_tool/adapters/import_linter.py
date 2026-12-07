@@ -12,8 +12,7 @@ import sys
 import token
 from enum import Enum
 from pathlib import Path
-from typing import TYPE_CHECKING, NamedTuple
-
+from typing import Any, NamedTuple, TYPE_CHECKING
 
 _PARENT = Path(__file__).parent.absolute()
 _PATH = [Path(p).absolute() for p in sys.path]
@@ -71,7 +70,7 @@ def _stdlib_module_names() -> frozenset[str]:
 _MODULE_NAME_ALLOW_LIST.update(_stdlib_module_names())
 
 
-def _load_pyproject() -> dict:
+def _load_pyproject() -> dict[str, Any]:
     pyproject = _linter.host_root() / "pyproject.toml"
     if not pyproject.is_file():
         return {}
@@ -87,16 +86,71 @@ def _load_pyproject() -> dict:
 
 
 def _host_import_allowlist() -> list[str]:
-    extra = _load_pyproject().get("tool", {}).get("lint-tool", {}).get(
-        "import-allowlist"
+    extra = (
+        _load_pyproject().get("tool", {}).get("lint-tool", {}).get("import-allowlist")
     )
     if isinstance(extra, list):
         return [name for name in extra if isinstance(name, str)]
     return []
 
 
+def _host_local_modules() -> set[str]:
+    """Allow first-party Python modules using the same rule in every host."""
+    root = _linter.host_root()
+    names: set[str] = set()
+    for directory in [
+        root,
+        *(root / name for name in ("src", "tools", "Scripts", "scripts", "tests")),
+    ]:
+        if not directory.is_dir():
+            continue
+        names.update(path.stem for path in directory.glob("*.py"))
+        names.update(path.parent.name for path in directory.glob("*/__init__.py"))
+    return names
+
+
+def _host_dependency_modules() -> set[str]:
+    """Recognize declared runtime/dev dependencies by installed import name."""
+    from importlib import metadata
+
+    from packaging.requirements import InvalidRequirement, Requirement
+    from packaging.utils import canonicalize_name
+
+    project = _load_pyproject().get("project", {})
+    requirements = list(project.get("dependencies", []))
+    for group in project.get("optional-dependencies", {}).values():
+        requirements.extend(group)
+    declared = set()
+    for item in requirements:
+        try:
+            declared.add(canonicalize_name(Requirement(item).name))
+        except InvalidRequirement:
+            # PYPIDEP reports malformed declarations independently.
+            continue
+    imports: dict[str, list[str]]
+    if hasattr(metadata, "packages_distributions"):
+        imports = dict(metadata.packages_distributions())
+    else:
+        # packages_distributions was added in Python 3.10.
+        imports = {}
+        for distribution in metadata.distributions():
+            distribution_name = distribution.metadata.get("Name", "")
+            for module in (distribution.read_text("top_level.txt") or "").splitlines():
+                imports.setdefault(module, []).append(distribution_name)
+    return {
+        name
+        for name, distributions in imports.items()
+        if any(
+            canonicalize_name(distribution) in declared
+            for distribution in distributions
+        )
+    }
+
+
 # Host-owned third-party allowlist (see [tool.lint-tool] in pyproject.toml).
 _MODULE_NAME_ALLOW_LIST.update(_host_import_allowlist())
+_MODULE_NAME_ALLOW_LIST.update(_host_local_modules())
+_MODULE_NAME_ALLOW_LIST.update(_host_dependency_modules())
 
 _ERROR_MESSAGE = """
 Please do not import third-party modules unless they are explicit requirements
@@ -110,7 +164,7 @@ def check_file(filepath: str) -> list[LintMessage]:
     path = Path(filepath)
     file = _linter.PythonFile("import_linter", path)
     lint_messages = []
-    for line_number, line_of_tokens in enumerate(file.token_lines):
+    for line_of_tokens in file.token_lines:
         # Skip indents
         idx = 0
         for tok in line_of_tokens:
@@ -123,22 +177,28 @@ def check_file(filepath: str) -> list[LintMessage]:
         if idx + 1 < len(line_of_tokens):
             tok0 = line_of_tokens[idx]
             tok1 = line_of_tokens[idx + 1]
-            if tok0.type == token.NAME and tok0.string in {"import", "from"}:
-                if tok1.type == token.NAME:
-                    module_name = tok1.string
-                    if module_name not in _MODULE_NAME_ALLOW_LIST:
-                        msg = LintMessage(
-                            path=filepath,
-                            line=line_number,
-                            char=None,
-                            code="IMPORT",
-                            severity=LintSeverity.ERROR,
-                            name="Disallowed import",
-                            original=None,
-                            replacement=None,
-                            description=_ERROR_MESSAGE,
-                        )
-                        lint_messages.append(msg)
+            if (
+                tok0.type == token.NAME
+                and tok0.string in {"import", "from"}
+                and tok1.type == token.NAME
+            ):
+                module_name = tok1.string
+                local_module = (path.parent / (module_name + ".py")).is_file() or (
+                    path.parent / module_name / "__init__.py"
+                ).is_file()
+                if module_name not in _MODULE_NAME_ALLOW_LIST and not local_module:
+                    msg = LintMessage(
+                        path=filepath,
+                        line=tok0.start[0],
+                        char=None,
+                        code="IMPORT",
+                        severity=LintSeverity.ERROR,
+                        name="Disallowed import",
+                        original=None,
+                        replacement=None,
+                        description=_ERROR_MESSAGE,
+                    )
+                    lint_messages.append(msg)
     return lint_messages
 
 

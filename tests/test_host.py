@@ -12,7 +12,9 @@ from lint_tool.adapters._linter.host import (
 from lint_tool.adapters.s3_init import packaged_s3_config
 
 
-def test_host_root_prefers_lintrunner_toml(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_host_root_prefers_lintrunner_toml(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     host = tmp_path / "repo"
     nested = host / "src"
     nested.mkdir(parents=True)
@@ -23,7 +25,9 @@ def test_host_root_prefers_lintrunner_toml(tmp_path: Path, monkeypatch: pytest.M
     host_root.cache_clear()
 
 
-def test_host_root_env_override(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_host_root_env_override(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setenv("LINTRUNNER_HOST_ROOT", str(tmp_path))
     host_root.cache_clear()
     assert host_root() == tmp_path.resolve()
@@ -31,7 +35,9 @@ def test_host_root_env_override(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
     host_root.cache_clear()
 
 
-def test_compile_commands_dir_explicit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_compile_commands_dir_explicit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setenv("LINTRUNNER_HOST_ROOT", str(tmp_path))
     host_root.cache_clear()
     build = tmp_path / "build"
@@ -62,8 +68,7 @@ def test_packaged_s3_config_has_clang_format() -> None:
 
 
 def test_import_allowlist_adapter_imports() -> None:
-    from lint_tool.adapters import import_linter
-    from lint_tool.adapters import pip_init
+    from lint_tool.adapters import import_linter, pip_init
 
     assert callable(pip_init.main)
     assert hasattr(import_linter, "check_file")
@@ -87,3 +92,77 @@ def test_stdlib_module_names_falls_back_before_python_3_10(
     monkeypatch.delattr(sys_module, "stdlib_module_names", raising=False)
     names = _stdlib_module_names()
     assert {"os", "sys", "json"} <= names
+
+
+def test_import_policy_allows_first_party_modules(tmp_path, monkeypatch):
+    from lint_tool.adapters import import_linter
+
+    package = tmp_path / "src" / "example"
+    package.mkdir(parents=True)
+    (package / "__init__.py").touch()
+    scripts = tmp_path / "Scripts"
+    scripts.mkdir()
+    (scripts / "helper.py").touch()
+    monkeypatch.setattr(import_linter._linter, "host_root", lambda: tmp_path)
+    assert {"example", "helper"} <= import_linter._host_local_modules()
+    assert "unrelated_installed_package" not in import_linter._host_local_modules()
+
+
+def test_import_policy_only_allows_declared_installed_dependencies(monkeypatch):
+    from importlib import metadata
+
+    from lint_tool.adapters import import_linter
+
+    monkeypatch.setattr(
+        import_linter,
+        "_load_pyproject",
+        lambda: {
+            "project": {
+                "dependencies": ["PyYAML>=6"],
+                "optional-dependencies": {"test": ["pytest>=8"]},
+            }
+        },
+    )
+    monkeypatch.setattr(
+        metadata,
+        "packages_distributions",
+        lambda: {"yaml": ["PyYAML"], "pytest": ["pytest"], "requests": ["requests"]},
+    )
+    assert import_linter._host_dependency_modules() == {"yaml", "pytest"}
+
+
+def test_import_dependency_discovery_before_python_3_10(monkeypatch):
+    from importlib import metadata
+    from types import SimpleNamespace
+
+    from lint_tool.adapters import import_linter
+
+    monkeypatch.delattr(metadata, "packages_distributions", raising=False)
+    monkeypatch.setattr(
+        metadata,
+        "distributions",
+        lambda: [
+            SimpleNamespace(
+                metadata={"Name": "PyYAML"}, read_text=lambda name: "yaml\n"
+            )
+        ],
+    )
+    monkeypatch.setattr(
+        import_linter,
+        "_load_pyproject",
+        lambda: {"project": {"dependencies": ["PyYAML>=6", "invalid requirement !"]}},
+    )
+    assert import_linter._host_dependency_modules() == {"yaml"}
+
+
+def test_import_policy_accepts_sibling_module_and_reports_real_line(tmp_path):
+    from lint_tool.adapters import import_linter
+
+    (tmp_path / "helper.py").touch()
+    source = tmp_path / "example.py"
+    source.write_text(
+        "# opening comment\n\nimport helper\n\nimport undeclared_example_package\n"
+    )
+    findings = import_linter.check_file(str(source))
+    assert len(findings) == 1
+    assert findings[0].line == 5

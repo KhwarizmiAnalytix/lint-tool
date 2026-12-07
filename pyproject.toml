@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lint-tool"
-version = "2026.9.14"
+version = "2026.12.7"
 description = "lintrunner adapters for C++/Python/CMake repositories"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -26,10 +26,12 @@ classifiers = [
 ]
 dependencies = [
     "tomli>=2.0; python_version < '3.11'",
+    "tomlkit==0.13.3",
+    "packaging==25.0",
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=7.0"]
+test = ["pytest>=7.0", "isort==6.0.1", "usort==1.0.8.post1"]
 
 [project.urls]
 Homepage = "https://github.com/KhwarizmiAnalytix/lint-tool"
@@ -44,6 +46,17 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "lint_tool.adapters" = ["*.json"]
+"lint_tool" = ["profiles/logging/*", "profiles/logging/.*", "profiles/logging/.github/workflows/*.yml", "profiles/logging/Scripts/*.py"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.format]
+
+
+[tool.codespell]
+skip = "ThirdParty,third_party,vendor,.git,build,build_*,build-*,bazel-*,.venv,__pycache__"

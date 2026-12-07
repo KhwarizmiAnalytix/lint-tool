@@ -127,51 +127,28 @@ def check_files(
         cfg_path = host_root() / cfg_path
 
     try:
-        mypy_commands = ["dmypy", "run", "--"]
-        if in_github_actions():
-            mypy_commands = ["mypy"]
+        # Use the adapter's Python environment in local runs and CI alike.
+        # A PATH mypy/dmypy executable can belong to another interpreter and
+        # miss installed dependencies; shared daemons also race strict configs.
         proc = run_command(
-            [*mypy_commands, f"--config={str(cfg_path)}"] + filenames,
+            [sys.executable, "-m", "mypy", f"--config={str(cfg_path)}", *filenames],
             extra_env={},
             retries=retries,
         )
-        # dmypy keeps a single daemon per status file, but MYPY and MYPYSTRICT
-        # run with different configs in the same lintrunner invocation — the
-        # daemon then answers "restart: configuration changed" and exits
-        # nonzero instead of restarting. Stop the stale daemon and retry once.
-        if (
-            mypy_commands[0] == "dmypy"
-            and proc.returncode not in (0, 1)
-            and b"configuration changed" in proc.stderr
-        ):
-            run_command(["dmypy", "stop"], extra_env={}, retries=0)
-            proc = run_command(
-                [*mypy_commands, f"--config={str(cfg_path)}"] + filenames,
-                extra_env={},
-                retries=retries,
+    except OSError as err:
+        return [
+            LintMessage(
+                path=None,
+                line=None,
+                char=None,
+                code=code,
+                severity=LintSeverity.ERROR,
+                name="command-failed",
+                original=None,
+                replacement=None,
+                description=f"Failed due to {err.__class__.__name__}:\n{err}",
             )
-    except OSError:
-        # Fallback: try invoking mypy directly if dmypy is unavailable
-        try:
-            proc = run_command(
-                ["mypy", f"--config={str(cfg_path)}", *filenames],
-                extra_env={},
-                retries=retries,
-            )
-        except OSError as err:
-            return [
-                LintMessage(
-                    path=None,
-                    line=None,
-                    char=None,
-                    code=code,
-                    severity=LintSeverity.ERROR,
-                    name="command-failed",
-                    original=None,
-                    replacement=None,
-                    description=(f"Failed due to {err.__class__.__name__}:\n{err}"),
-                )
-            ]
+        ]
     stdout = str(proc.stdout, "utf-8").strip()
     stderr = str(proc.stderr, "utf-8").strip()
     if proc.returncode not in (0, 1):

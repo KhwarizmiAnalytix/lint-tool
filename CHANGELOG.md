@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026.12.7] - 2026-12-07
+
+- Package the shared Logging lint policy, exact tool versions, launcher, and CI
+  drift check. Add `lint-tool policy check`, `sync`, and `run` for multiple hosts.
+- Detect missing/changed policy files and conflicting tool settings while
+  preserving project, build, test, and import-dependency metadata on sync.
+- Add lintrunner `LINT_POLICY` reporting and a working `PYPIDEP` adapter.
+- Recognize first-party Python modules and declared installed dependencies with
+  the same import policy across C++ and Python hosts.
+
+- Select root formatter/analyzer settings explicitly to prevent nested overrides.
+- Run mypy with the adapter interpreter for consistent dependency discovery in
+  local runs and CI. Correct import diagnostics to report actual source lines.
+- Centralize LinearAlgebra's Windows adapter launcher so every consumer uses
+  the same commands without losing CRLF, path, or binary-install handling.
+
 ## [2026.9.14] - 2026-09-24
 
 ### Added

@@ -16,7 +16,6 @@ from typing import NamedTuple
 import isort
 import usort
 
-
 from lint_tool.adapters._linter.host import host_root
 
 IS_WINDOWS: bool = os.name == "nt"
@@ -76,7 +75,7 @@ def run_isort(content: str, path: Path) -> str:
 
 
 def run_usort(content: str, path: Path) -> str:
-    usort_config = usort.Config.find(path)
+    usort_config = usort.Config.find(REPO_ROOT)
 
     return usort.usort_string(content, path=path, config=usort_config)
 

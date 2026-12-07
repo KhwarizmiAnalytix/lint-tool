@@ -12,6 +12,7 @@ from enum import Enum
 from pathlib import Path
 from typing import NamedTuple
 
+from lint_tool.adapters._linter.host import host_root
 
 IS_WINDOWS: bool = os.name == "nt"
 
@@ -87,12 +88,13 @@ def check_file(
     binary: str,
     retries: int,
     timeout: int,
+    config: str | None = None,
 ) -> list[LintMessage]:
     try:
         with open(filename, "rb") as f:
             original = f.read()
         proc = run_command(
-            [binary, filename],
+            [binary, *([f"--style=file:{config}"] if config else []), filename],
             retries=retries,
             timeout=timeout,
         )
@@ -172,6 +174,10 @@ def main() -> None:
         help="clang-format binary path",
     )
     parser.add_argument(
+        "--config",
+        help="Use this explicit clang-format policy rather than nested configs",
+    )
+    parser.add_argument(
         "--retries",
         default=3,
         type=int,
@@ -229,7 +235,14 @@ def main() -> None:
         thread_name_prefix="Thread",
     ) as executor:
         futures = {
-            executor.submit(check_file, x, binary, args.retries, args.timeout): x
+            executor.submit(
+                check_file,
+                x,
+                binary,
+                args.retries,
+                args.timeout,
+                str((host_root() / args.config).resolve()) if args.config else None,
+            ): x
             for x in args.filenames
         }
         for future in concurrent.futures.as_completed(futures):

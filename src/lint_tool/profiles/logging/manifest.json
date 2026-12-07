@@ -1,0 +1,23 @@
+{
+  "name": "logging",
+  "version": 1,
+  "reference": "https://github.com/KhwarizmiAnalytix/Logging",
+  "base_revision": "f19e1720620dff4890e991256a854d2847d2129b",
+  "files": [
+    ".clang-format",
+    ".clang-tidy",
+    ".cmake-format.yaml",
+    ".cmake-lint",
+    ".cmakelintrc",
+    ".editorconfig",
+    ".editorconfig-checker.json",
+    "mypy.ini",
+    "mypy-strict.ini",
+    "pyrefly.toml",
+    ".flake8",
+    ".lintrunner.toml",
+    "requirements-lint.txt",
+    "Scripts/lint.py",
+    ".github/workflows/lint-policy.yml"
+  ]
+}

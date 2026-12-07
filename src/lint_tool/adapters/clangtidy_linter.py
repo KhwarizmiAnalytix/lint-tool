@@ -16,7 +16,11 @@ from pathlib import Path
 from sysconfig import get_paths as gp
 from typing import NamedTuple
 
-from lint_tool.adapters._linter.host import compile_commands_dir, header_filter_regex, host_root
+from lint_tool.adapters._linter.host import (
+    compile_commands_dir,
+    header_filter_regex,
+    host_root,
+)
 
 
 def find_best_build_dir(preferred: str | None) -> Path | None:
@@ -177,7 +181,9 @@ def load_compiled_files(build_dir: Path) -> set[str]:
     except (OSError, json.JSONDecodeError):
         return set()
     return {
-        str(Path(e["file"]).resolve()) for e in entries if isinstance(e.get("file"), str)
+        str(Path(e["file"]).resolve())
+        for e in entries
+        if isinstance(e.get("file"), str)
     }
 
 
@@ -186,6 +192,7 @@ def check_file(
     binary: str,
     build_dir: Path,
     compiled_files: set[str],
+    config: str | None = None,
 ) -> list[LintMessage]:
     # Headers are never their own translation unit -- compile_commands.json
     # only ever has entries for actually-compiled .cpp/.cc/.c files, so a
@@ -215,6 +222,8 @@ def check_file(
             "-warnings-as-errors=*",
             f"--header-filter={header_filter_regex()}",
         ]
+        if config:
+            tidy_cmd.append(f"--config-file={config}")
         if clang_tidy_major_version(binary) >= _EXCLUDE_HEADER_FILTER_MIN_MAJOR:
             tidy_cmd.append(f"--exclude-header-filter={EXCLUDE_HEADER_FILTER}")
         tidy_cmd.extend(extra_include_args())
@@ -294,7 +303,9 @@ def check_file(
                     "stale or narrower build than the files being linted; "
                     "reconfigure/rebuild so compile_commands.json covers this "
                     "file. Raw output:\n\n"
-                    + (stdout_text.strip() + "\n" + proc.stderr.decode().strip()).strip()
+                    + (
+                        stdout_text.strip() + "\n" + proc.stderr.decode().strip()
+                    ).strip()
                 ),
             )
         )
@@ -311,6 +322,10 @@ def main() -> None:
         "--binary",
         required=True,
         help="clang-tidy binary path",
+    )
+    parser.add_argument(
+        "--config",
+        help="Use this explicit clang-tidy policy rather than nested configs",
     )
     parser.add_argument(
         "--build-dir",
@@ -391,7 +406,11 @@ def main() -> None:
             description=(
                 "No directory with a compile_commands.json was found under "
                 f"{host_root()}"
-                + (f" (and '{args.build_dir}' has none either)" if args.build_dir else "")
+                + (
+                    f" (and '{args.build_dir}' has none either)"
+                    if args.build_dir
+                    else ""
+                )
                 + ". Configure/build first so a compilation database exists."
             ),
         )
@@ -407,6 +426,7 @@ def main() -> None:
     # uses it to move between the current directory and the build folder --
     # a relative binary path would break once cwd changes.
     binary_path = os.path.abspath(resolved_binary)
+    config_path = str((host_root() / args.config).resolve()) if args.config else None
 
     with concurrent.futures.ThreadPoolExecutor(
         max_workers=os.cpu_count(),
@@ -419,6 +439,7 @@ def main() -> None:
                 binary_path,
                 abs_build_dir,
                 compiled_files,
+                config_path,
             ): filename
             for filename in args.filenames
         }

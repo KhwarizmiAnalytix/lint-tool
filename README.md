@@ -36,6 +36,85 @@ A comprehensive, production-ready linting adapter suite for **C++**, **Python**,
 - Pluggable architecture for custom linters
 - Full Python 3.9+ support
 
+## Shared Logging policy
+
+`lint-tool policy` distributes Logging's lint configuration to every repository
+and rejects divergence. The policy includes the 32 Logging checks plus
+`LINT_POLICY`, pinned Python lint dependencies, C++/CMake/editor settings, and
+normal/strict Python type-checking settings. Its source and base Logging commit
+are recorded in `src/lint_tool/profiles/logging/manifest.json`.
+
+```bash
+# Until 2026.12.7 is released, install the implementation from its versioned policy tag.
+python -m pip install "lint-tool @ git+https://github.com/KhwarizmiAnalytix/lint-tool.git@logging-policy-v1"
+
+# Preview and apply the shared policy. Review the resulting git diff.
+lint-tool policy sync --dry-run ../Logging ../Memory
+lint-tool policy sync ../Logging ../Memory
+
+# Check one or many repositories without changing them (exit 1 on any drift).
+lint-tool policy check ../Logging ../Memory
+lint-tool policy check --json ../Logging ../Memory
+
+# Install the same lint dependencies, then initialize and run the checks.
+python -m pip install -r requirements-lint.txt
+python Scripts/lint.py --init
+python Scripts/lint.py --all-files
+```
+
+Synchronization manages only the files listed in the manifest and lint-related
+`[tool.*]` tables. It preserves `[project]`, build-system settings, test settings,
+and repository-specific `[tool.lint-tool].import-allowlist` dependency metadata.
+It removes competing root Ruff/isort/mypy/private-lintrunner configuration files.
+It does not format source code, change package Python support, or edit vendored
+dependencies. The common Ruff target is Logging's `py312`; Python 3.9+ package
+runtime compatibility must still be checked by each package's tests.
+
+The same `.github/workflows/lint-policy.yml` is installed in every repository.
+It checks the **entire** policy on every push and pull request, so removing a
+check, changing a tool version, adding a lint override, or modifying a formatter
+configuration fails CI. It checks policy consistency; existing source analysis
+and compilation jobs remain responsible for source findings. `LINT_POLICY`
+also reports drift through the normal lintrunner JSON protocol. Use
+`lint-tool policy run . -- --all-files` to check policy before invoking lintrunner;
+this explicitly selects `.lintrunner.toml` without private overrides.
+
+The shared clang-format, clang-tidy, Ruff, Flake8, and import-formatting commands
+select the root policy explicitly. Nested configuration files cannot weaken a
+shared run. Backend-specific clang-tidy crash workarounds in nested files are
+therefore bypassed by this runner; use a working LLVM/compiler pair and validate
+backend analysis separately when upgrading LLVM.
+
+All shared commands use `lint_tool.launcher`. Its Windows handling is migrated
+from LinearAlgebra: plain/relative tool paths, Git-normalized line endings,
+portable diagnostic parsing, executable-bit checks, and pinned binary installs.
+Other platforms execute the adapters directly. Adapter APIs remain available
+for repositories that have not adopted the shared policy.
+
+clang-tidy needs a first-party compilation database and an installed matching
+LLVM toolchain. Tools that need external binaries report their prerequisites;
+configuration consistency does not mean an existing source tree passes all
+checks. Existing copyright/license notices are preserved by synchronization.
+
+To update the standard, change Logging first, copy the changed managed files
+and tool tables into the packaged profile, update the profile version/provenance,
+run the tests, and release `lint-tool`. Then run `policy sync` in consumers.
+The shared CI bootstrap uses the versioned Git tag `logging-policy-v1`, so it
+does not depend on a mutable development branch or an unpublished PyPI version.
+Publish future policy snapshots under new tags and synchronize consumers together.
+
+### Logging reference maintenance
+
+The initial shared snapshot retains Logging's check policies, with corrections
+needed to run them uniformly: PYFMT installs Ruff/isort/usort, PYPIDEP uses a
+working dependency adapter, and all Python lint tools have exact versions.
+Flake8 uses the same 88-column width as Logging's Python formatter.
+Source patterns cover C++ test/CUDA/Objective-C++ files and both `ThirdParty/`
+and `third_party/` are excluded. clang-format infers the input language so the
+same style works on Objective-C++. Type-checker roots include package sources
+as well as build scripts. First-party modules and declared installed Python
+dependencies are recognized by the same import rule in every host.
+
 ## 📦 Installation
 
 ### From PyPI (Recommended)

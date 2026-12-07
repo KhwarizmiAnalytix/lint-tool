@@ -2,15 +2,23 @@
 
 from __future__ import annotations
 
+import sys
+
 from lint_tool import __version__
 
 
-def main() -> None:
+def main() -> int:
+    if len(sys.argv) > 1 and sys.argv[1] == "policy":
+        from lint_tool.policy import main as policy_main
+
+        return policy_main(sys.argv[2:])
     print(f"lint-tool {__version__}")
     print("Run an adapter with:")
     print("  python3 -m lint_tool.adapters.<name> --help")
     print("Examples: clangformat_linter, ruff_linter, pip_init, s3_init")
+    print("Shared Logging policy: lint-tool policy {check,sync,run} [repositories...]")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

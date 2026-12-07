@@ -11,7 +11,6 @@ import time
 from enum import Enum
 from typing import NamedTuple
 
-
 IS_WINDOWS: bool = os.name == "nt"
 
 
@@ -245,10 +244,13 @@ def check_files(
     flake8_plugins_path: str | None,
     severities: dict[str, LintSeverity],
     retries: int,
+    config: str | None = None,
 ) -> list[LintMessage]:
     try:
         proc = run_command(
-            [sys.executable, "-mflake8", "--exit-zero"] + filenames,
+            [sys.executable, "-mflake8", "--exit-zero"]
+            + ([f"--config={config}"] if config else [])
+            + filenames,
             extra_env={"FLAKE8_PLUGINS_PATH": flake8_plugins_path}
             if flake8_plugins_path
             else None,
@@ -306,6 +308,7 @@ def main() -> None:
         description="Flake8 wrapper linter.",
         fromfile_prefix_chars="@",
     )
+    parser.add_argument("--config", help="Use an explicit root flake8 policy")
     parser.add_argument(
         "--flake8-plugins-path",
         help="FLAKE8_PLUGINS_PATH env value",
@@ -357,7 +360,7 @@ def main() -> None:
             severities[parts[0]] = LintSeverity(parts[1])
 
     lint_messages = check_files(
-        args.filenames, flake8_plugins_path, severities, args.retries
+        args.filenames, flake8_plugins_path, severities, args.retries, args.config
     )
     for lint_message in lint_messages:
         print(json.dumps(lint_message._asdict()), flush=True)

@@ -9,7 +9,9 @@ on:
 jobs:
   test:
     name: pytest (${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    # ubuntu-latest no longer provides a Python 3.9 build; retain the package's
+    # supported interpreter on the compatible runner image.
+    runs-on: ${{ matrix.python-version == '3.9' && 'ubuntu-22.04' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:

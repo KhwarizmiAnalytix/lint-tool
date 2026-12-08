@@ -278,7 +278,7 @@ Include:
 
 ## License
 
-By contributing, you agree that your code will be licensed under [GPL-3.0-or-later](LICENSE).
+By contributing, you agree that your code will be licensed under the project's [dual licence](LICENSE).
 
 ## Questions?
 

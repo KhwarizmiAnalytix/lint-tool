@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+- Add `lint-tool license check` and `sync` to apply one noncommercial/commercial
+  dual licence across repositories, leaving third-party material unchanged.
+- Change lint-tool's own licence from GPL-3.0-or-later to
+  `PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial`; see `NOTICE`
+  for the adapters this does not cover. Releases already published keep their
+  terms.
+
 ## [2026.12.7] - 2026-12-07
 
 - Package the shared Logging lint policy, exact tool versions, launcher, and CI

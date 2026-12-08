@@ -3,7 +3,7 @@
 [![CI](https://github.com/KhwarizmiAnalytix/lint-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/KhwarizmiAnalytix/lint-tool/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/KhwarizmiAnalytix/lint-tool/branch/main/graph/badge.svg)](https://codecov.io/gh/KhwarizmiAnalytix/lint-tool)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
-[![License: GPL v3 / Commercial](https://img.shields.io/badge/license-GPL--3.0--or--later-green.svg)](LICENSE)
+[![License: noncommercial or commercial](https://img.shields.io/badge/license-noncommercial%20%2F%20commercial-blue.svg)](LICENSE)
 ![Status](https://img.shields.io/badge/status-Production%2FStable-brightgreen.svg)
 
 A comprehensive, production-ready linting adapter suite for **C++**, **Python**, **CMake**, and **CI/CD** repositories. Designed for teams that need professional-grade code quality without sacrificing developer experience.
@@ -114,6 +114,35 @@ and `third_party/` are excluded. clang-format infers the input language so the
 same style works on Objective-C++. Type-checker roots include package sources
 as well as build scripts. First-party modules and declared installed Python
 dependencies are recognized by the same import rule in every host.
+
+## Dual licence for all repositories
+
+`lint-tool license` applies one noncommercial/commercial dual licence across
+repositories: `PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial`.
+
+```bash
+lint-tool license sync --dry-run ../Logging   # preview
+lint-tool license sync ../Logging ../Memory   # apply, then review the git diff
+lint-tool license check ../Logging            # exit 1 if anything is out of date
+```
+
+It writes `LICENSE` and `LICENSES/`, per-file SPDX headers, the README licence
+block, and the `pyproject.toml` licence field. The holder, years, contact and
+licence identifiers are set once in
+`src/lint_tool/profiles/license/license.toml`.
+
+Files carrying another party's notice are left unchanged and reported as notes.
+The tool cannot detect copied code that carries no notice, so record such files
+in the repository's optional `.license.toml`:
+
+```toml
+hold = "reason"                       # change nothing in this repository
+exclude = ["include/vendor_code/*"]   # third-party files to leave alone
+appendix = ["LICENSES/VTK.txt"]       # third-party terms appended to LICENSE
+
+[mixed]                               # our changes on top of permissive code
+"include/types/half.h" = "BSD-3-Clause AND MIT"
+```
 
 ## 📦 Installation
 
@@ -439,7 +468,14 @@ mypy src/
 
 ## 📄 License
 
-GPL-3.0-or-later. See [LICENSE](./LICENSE) for details.
+<!-- license:begin (managed by lint-tool license) -->
+Dual licensed:
+
+- **Free for noncommercial use**, including research, study and academic work, under [PolyForm-Noncommercial-1.0.0](LICENSE).
+- **Commercial use requires a commercial licence** from XSigma: <licensing@xsigma.co.uk>.
+
+Third-party material keeps its own licence.
+<!-- license:end -->
 
 ## 🔗 Links
 

@@ -170,7 +170,7 @@ We appreciate security researchers who responsibly disclose vulnerabilities.
 ## Compliance
 
 lint-tool aims to comply with:
-- GPL-3.0-or-later licensing requirements
+- The licensing terms in LICENSE
 - OWASP secure coding practices
 - CWE/SANS Top 25 vulnerability mitigation
 

@@ -1,0 +1,39 @@
+$repository
+Copyright (c) $years $holder
+
+Required Notice: Copyright (c) $years $holder ($website)
+
+SPDX-License-Identifier: $expression
+
+DUAL LICENCE
+============
+
+This software is available under either of two licences.
+
+1. Free for noncommercial use: $free_id
+
+   Research, experiment, study, personal and hobby use, and use by educational,
+   public research, charitable and government organisations are free. The full
+   terms are below and at
+   https://polyformproject.org/licenses/noncommercial/1.0.0
+
+2. Commercial use: $commercial_id
+
+   Any commercial use needs a signed commercial licence from $holder.
+   See LICENSES/$commercial_id.txt
+
+   Contact: $contact
+   Website: $website
+
+This summary does not change the terms of either licence.
+
+Third-party material keeps its own licence. This includes everything under
+ThirdParty/ or third_party/, files carrying another copyright or licence
+notice, and anything listed in NOTICE.
+
+Versions released before this licence was adopted stay available under the
+terms they were released with.
+
+------------------------------------------------------------------------------
+
+$free_text

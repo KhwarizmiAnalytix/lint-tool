@@ -1,0 +1,11 @@
+lint-tool
+Copyright (c) 2025-2026 XSigma
+
+src/lint_tool/adapters/ is not covered by the dual licence in LICENSE. Several
+adapters are derived from the linter adapters of PyTorch
+(https://github.com/pytorch/pytorch/tree/main/tools/linter), and those portions
+remain under PyTorch's BSD-3-Clause licence:
+https://github.com/pytorch/pytorch/blob/main/LICENSE
+
+The rest of src/lint_tool/adapters/ stays available under the terms it was
+released with (GPL-3.0-or-later) until its origin has been reviewed.

@@ -1,0 +1,57 @@
+# Single source of truth for the dual licence applied by `lint-tool license`.
+# Change a value here, then run `lint-tool license sync` in every repository.
+
+holder = "XSigma"
+years = "2025-2026"
+contact = "licensing@xsigma.co.uk"
+website = "https://www.xsigma.co.uk"
+
+# Free for noncommercial use (research, study, personal, academic, charity,
+# government); anything else needs the commercial licence.
+free_id = "PolyForm-Noncommercial-1.0.0"
+# Short enough that the SPDX line fits an 80-column formatter limit.
+commercial_id = "LicenseRef-Commercial"
+
+# Our earlier identifiers, which sync replaces.
+replaces = [
+    "GPL-3.0-or-later OR Commercial",
+    "GPL-3.0-or-later OR LicenseRef-Commercial",
+    "GPL-3.0-or-later OR LicenseRef-XSigma-Commercial",
+    "GPL-3.0-or-later",
+]
+
+# Names under which we have written copyright notices ourselves.
+holder_aliases = [
+    "XSigma",
+    "XSigmaAnalytix",
+    "XSigmaAnalyitix",
+    "QuarismAnalytix",
+    "KhwarizmiAnalytix",
+    "Khwarizmi Analytix",
+]
+
+# "adapted from X" is not third-party material when X is one of our own projects.
+first_party_origins = [
+    "XSigma",
+    "PRETORIAN",
+    "Logging",
+    "Scalars",
+    "Memory",
+    "LinearAlgebra",
+    "Parallel",
+    "Profiler",
+    "DateTime",
+    "Instruments",
+    "Market",
+    "Numericals",
+    "Solvers",
+    "Vectorization",
+    "Serialization",
+    "Graph",
+]
+
+# Permissive upstreams whose adapted files carry both licences. A file that says
+# it is adapted from one of these gets "(ours) AND <licence>".
+[known_origins]
+VTK = "BSD-3-Clause"
+smtk = "BSD-3-Clause"

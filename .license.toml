@@ -1,0 +1,3 @@
+# Adapters partly derive from PyTorch's linter adapters (see NOTICE). The Logging
+# profile is copied byte for byte into other repositories.
+exclude = ["src/lint_tool/adapters/*", "src/lint_tool/profiles/*"]

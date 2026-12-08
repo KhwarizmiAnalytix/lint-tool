@@ -9,7 +9,6 @@ from __future__ import annotations
 import token
 from typing import TYPE_CHECKING
 
-
 if TYPE_CHECKING:
     from tokenize import TokenInfo
 

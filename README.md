@@ -46,7 +46,7 @@ are recorded in `src/lint_tool/profiles/logging/manifest.json`.
 
 ```bash
 # Until 2026.12.7 is released, install the implementation from its versioned policy tag.
-python -m pip install "lint-tool @ git+https://github.com/KhwarizmiAnalytix/lint-tool.git@logging-policy-v2"
+python -m pip install "lint-tool @ git+https://github.com/KhwarizmiAnalytix/lint-tool.git@logging-policy-v3"
 
 # Preview and apply the shared policy. Review the resulting git diff.
 lint-tool policy sync --dry-run ../Logging ../Memory
@@ -71,9 +71,10 @@ dependencies. The common Ruff target is Logging's `py312`; Python 3.9+ package
 runtime compatibility must still be checked by each package's tests.
 
 The same `.github/workflows/lint-policy.yml` is installed in every repository.
-It checks the **entire** policy on every push and pull request, so removing a
-check, changing a tool version, adding a lint override, or modifying a formatter
-configuration fails CI. It checks policy consistency; existing source analysis
+It checks the **entire** policy on every push and pull request and reports
+removing a check, changing a tool version, adding a lint override, or modifying
+a formatter configuration. The job is advisory (`continue-on-error`): drift is
+shown in the run but does not fail CI. It checks policy consistency; existing source analysis
 and compilation jobs remain responsible for source findings. `LINT_POLICY`
 also reports drift through the normal lintrunner JSON protocol. Use
 `lint-tool policy run . -- --all-files` to check policy before invoking lintrunner;
@@ -99,7 +100,7 @@ checks. Existing copyright/license notices are preserved by synchronization.
 To update the standard, change Logging first, copy the changed managed files
 and tool tables into the packaged profile, update the profile version/provenance,
 run the tests, and release `lint-tool`. Then run `policy sync` in consumers.
-The shared CI bootstrap uses the versioned Git tag `logging-policy-v2`, so it
+The shared CI bootstrap uses the versioned Git tag `logging-policy-v3`, so it
 does not depend on a mutable development branch or an unpublished PyPI version.
 Publish future policy snapshots under new tags and synchronize consumers together.
 

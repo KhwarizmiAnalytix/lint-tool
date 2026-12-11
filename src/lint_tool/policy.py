@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
 
-"""Install and verify the shared Logging lint policy without touching source code."""
+"""Install and verify the shared linting policy without touching source code."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ CONFLICTING_FILES = (
 
 @dataclass(frozen=True)
 class Finding:
-    """A repository configuration that differs from the Logging policy."""
+    """A repository configuration that differs from the linting policy."""
 
     path: str
     description: str
@@ -95,7 +95,9 @@ def _project_update(root: Path) -> tuple[Path, str, list[Finding]]:
     findings = []
     for name in MANAGED_TOOLS:
         if tool.get(name) != expected.get(name):
-            findings.append(Finding(str(path), f"[tool.{name}] differs from Logging"))
+            findings.append(
+                Finding(str(path), f"[tool.{name}] differs from the linting policy")
+            )
             if name in tool:
                 del tool[name]
             if name in expected:
@@ -116,9 +118,11 @@ def check(root: Path) -> list[Finding]:
             path = _safe_path(root, name)
             expected = PROFILE.joinpath(name).read_text(encoding="utf-8")
             if not path.is_file():
-                findings.append(Finding(str(path), "Missing Logging policy file"))
+                findings.append(Finding(str(path), "Missing linting policy file"))
             elif _read(path) != expected:
-                findings.append(Finding(str(path), "File differs from Logging policy"))
+                findings.append(
+                    Finding(str(path), "File differs from the linting policy")
+                )
         findings.extend(_project_update(root)[2])
         for name in CONFLICTING_FILES:
             path = _safe_path(root, name)
@@ -213,7 +217,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 args.action == "sync" and not args.dry_run and not failed
             ):
                 state = "synchronized" if args.action == "sync" else "OK"
-                print(f"{root}: Logging policy {state}")
+                print(f"{root}: Linting policy {state}")
     if args.json:
         print(json.dumps(results))
     if failed:

@@ -37,7 +37,7 @@ python -m pip install -e ".[test]"
 python -m pytest tests/ -v
 ```
 
-CI runs pytest on Python 3.9 through 3.12. The shared Logging lint policy is
+CI runs pytest on Python 3.9 through 3.12. The shared linting policy is
 configured in `.lintrunner.toml`; use `CONTRIBUTING.md`, `pyproject.toml`, and
 `.github/workflows/ci.yml` for verification commands. This Python package has
 no CMake/Bazel build; do not add C++ build scaffolding.

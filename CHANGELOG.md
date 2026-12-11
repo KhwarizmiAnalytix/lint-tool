@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+- Rename the shared "Logging" lint policy to the linting policy in the CI
+  workflow, CLI output and `LINT_POLICY` drift messages; publish it as
+  `linting-policy-v4`.
+- Make the shared `lint-policy` CI job advisory (`continue-on-error`), so
+  policy drift is reported without failing CI.
 - Add `lint-tool license check` and `sync` to apply one noncommercial/commercial
   dual licence across repositories, leaving third-party material unchanged.
 - Change lint-tool's own licence from GPL-3.0-or-later to

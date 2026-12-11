@@ -23,7 +23,7 @@ def main() -> int:
     print("Run an adapter with:")
     print("  python3 -m lint_tool.adapters.<name> --help")
     print("Examples: clangformat_linter, ruff_linter, pip_init, s3_init")
-    print("Shared Logging policy: lint-tool policy {check,sync,run} [repositories...]")
+    print("Shared linting policy: lint-tool policy {check,sync,run} [repositories...]")
     print("Dual licence: lint-tool license {check,sync} [repositories...]")
     return 0
 

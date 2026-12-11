@@ -36,17 +36,17 @@ A comprehensive, production-ready linting adapter suite for **C++**, **Python**,
 - Pluggable architecture for custom linters
 - Full Python 3.9+ support
 
-## Shared Logging policy
+## Shared linting policy
 
-`lint-tool policy` distributes Logging's lint configuration to every repository
-and rejects divergence. The policy includes the 32 Logging checks plus
+`lint-tool policy` distributes the shared linting policy, derived from Logging's
+lint configuration, to every repository and rejects divergence. The policy includes the 32 Logging checks plus
 `LINT_POLICY`, pinned Python lint dependencies, C++/CMake/editor settings, and
 normal/strict Python type-checking settings. Its source and base Logging commit
 are recorded in `src/lint_tool/profiles/logging/manifest.json`.
 
 ```bash
 # Until 2026.12.7 is released, install the implementation from its versioned policy tag.
-python -m pip install "lint-tool @ git+https://github.com/KhwarizmiAnalytix/lint-tool.git@logging-policy-v3"
+python -m pip install "lint-tool @ git+https://github.com/KhwarizmiAnalytix/lint-tool.git@linting-policy-v4"
 
 # Preview and apply the shared policy. Review the resulting git diff.
 lint-tool policy sync --dry-run ../Logging ../Memory
@@ -100,7 +100,7 @@ checks. Existing copyright/license notices are preserved by synchronization.
 To update the standard, change Logging first, copy the changed managed files
 and tool tables into the packaged profile, update the profile version/provenance,
 run the tests, and release `lint-tool`. Then run `policy sync` in consumers.
-The shared CI bootstrap uses the versioned Git tag `logging-policy-v3`, so it
+The shared CI bootstrap uses the versioned Git tag `linting-policy-v4`, so it
 does not depend on a mutable development branch or an unpublished PyPI version.
 Publish future policy snapshots under new tags and synchronize consumers together.
 

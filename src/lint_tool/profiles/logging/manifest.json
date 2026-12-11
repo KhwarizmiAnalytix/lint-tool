@@ -1,6 +1,6 @@
 {
   "name": "logging",
-  "version": 3,
+  "version": 4,
   "reference": "https://github.com/KhwarizmiAnalytix/Logging",
   "base_revision": "f19e1720620dff4890e991256a854d2847d2129b",
   "files": [

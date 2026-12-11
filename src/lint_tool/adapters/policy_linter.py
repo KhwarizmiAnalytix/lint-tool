@@ -1,4 +1,4 @@
-"""Report Logging policy drift using the lintrunner JSON protocol."""
+"""Report linting policy drift using the lintrunner JSON protocol."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ def main() -> None:
                     "char": None,
                     "code": "LINT_POLICY",
                     "severity": "error",
-                    "name": "Logging policy drift",
+                    "name": "Linting policy drift",
                     "original": None,
                     "replacement": None,
                     "description": finding.description

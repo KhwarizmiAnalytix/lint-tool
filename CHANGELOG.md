@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+- Disable the shared `lint-policy` CI job in the packaged policy too, so
+  `lint-tool policy check` accepts repositories where it is switched off.
 - Rename the shared "Logging" lint policy to the linting policy in the CI
   workflow, CLI output and `LINT_POLICY` drift messages; publish it as
   `linting-policy-v4`.

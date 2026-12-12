@@ -1,10 +1,11 @@
 # 🛠️ lint-tool: Production-Grade Linting Adapters
 
-[![CI](https://github.com/KhwarizmiAnalytix/lint-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/KhwarizmiAnalytix/lint-tool/actions/workflows/ci.yml)
-[![codecov](https://codecov.io/gh/KhwarizmiAnalytix/lint-tool/branch/main/graph/badge.svg)](https://codecov.io/gh/KhwarizmiAnalytix/lint-tool)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
+[![CI](https://github.com/KhwarizmiAnalytix/lint-tool/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KhwarizmiAnalytix/lint-tool/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/lint-tool.svg)](https://pypi.org/project/lint-tool/)
+[![Python versions](https://img.shields.io/pypi/pyversions/lint-tool.svg)](https://pypi.org/project/lint-tool/)
 [![License: noncommercial or commercial](https://img.shields.io/badge/license-noncommercial%20%2F%20commercial-blue.svg)](LICENSE)
-![Status](https://img.shields.io/badge/status-Production%2FStable-brightgreen.svg)
+
+[Quick start](#-quick-start) · [Documentation](docs) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Issues](https://github.com/KhwarizmiAnalytix/lint-tool/issues)
 
 A comprehensive, production-ready linting adapter suite for **C++**, **Python**, **CMake**, and **CI/CD** repositories. Designed for teams that need professional-grade code quality without sacrificing developer experience.
 
@@ -331,7 +332,7 @@ command = ['python3', '-m', 'lint_tool.adapters.codespell_linter', '--', '@{{PAT
 
 ### Comprehensive Setup (32 checks)
 
-See [FULL_CONFIGURATION.md](./docs/FULL_CONFIGURATION.md) for a complete example with all 32 checks.
+See this repository's own [.lintrunner.toml](.lintrunner.toml) for a complete example.
 
 ## 🔍 Usage Examples
 
@@ -440,11 +441,10 @@ pytest tests/ -k test_clangformat
 
 ## 📚 Documentation
 
-- [Adapter Reference](./docs/ADAPTERS.md) - Detailed documentation for each adapter
-- [Configuration Guide](./docs/CONFIGURATION.md) - Setup examples and best practices
-- [Developer Guide](./docs/DEVELOPMENT.md) - Building and testing custom adapters
-- [Troubleshooting](./docs/TROUBLESHOOTING.md) - Common issues and solutions
-- [API Reference](./docs/API.md) - Programmatic usage
+- [Available adapters](#-available-adapters-32-total)
+- [Configuration guide](#-configuration-guide)
+- [Adapter development](docs/ADAPTER_DEVELOPMENT.md)
+- [Changelog](CHANGELOG.md)
 
 ## 🤝 Contributing
 
@@ -467,6 +467,10 @@ ruff check .
 mypy src/
 ```
 
+## Related projects
+
+- [coverage-tool](https://github.com/KhwarizmiAnalytix/coverage-tool): C++ coverage reports
+
 ## 📄 License
 
 <!-- license:begin (managed by lint-tool license) -->
@@ -483,12 +487,10 @@ Third-party material keeps its own licence.
 - **GitHub:** https://github.com/KhwarizmiAnalytix/lint-tool
 - **PyPI:** https://pypi.org/project/lint-tool/
 - **Issues:** https://github.com/KhwarizmiAnalytix/lint-tool/issues
-- **Discussions:** https://github.com/KhwarizmiAnalytix/lint-tool/discussions
 
 ## 🙋 Support
 
-- **Questions?** Open a [GitHub Discussion](https://github.com/KhwarizmiAnalytix/lint-tool/discussions)
-- **Bug Report?** File a [GitHub Issue](https://github.com/KhwarizmiAnalytix/lint-tool/issues)
+- **Question or bug report?** Open a [GitHub issue](https://github.com/KhwarizmiAnalytix/lint-tool/issues)
 - **Security?** See [SECURITY.md](./SECURITY.md)
 
 ---

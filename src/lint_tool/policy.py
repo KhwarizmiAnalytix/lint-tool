@@ -173,6 +173,27 @@ def sync(root: Path, *, dry_run: bool = False) -> list[Finding]:
     return findings
 
 
+def lintrunner_command() -> list[str]:
+    """Return the command that runs lintrunner with only the shared policy."""
+    return [
+        shutil.which("lintrunner") or "lintrunner",
+        # One token: a separate value would let lintrunner read a following
+        # subcommand such as `init` as a second config file.
+        "--configs=.lintrunner.toml",
+    ]
+
+
+def lintrunner_environment(root: Path) -> dict[str, str]:
+    """Return an environment in which adapters use this interpreter's tools."""
+    return {
+        **os.environ,
+        "LINTRUNNER_HOST_ROOT": str(root.resolve()),
+        "PATH": str(Path(sys.executable).parent)
+        + os.pathsep
+        + os.environ.get("PATH", ""),
+    }
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """Run policy checks or explicitly synchronize one or more repositories."""
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
@@ -226,22 +247,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         for root in args.roots or [Path.cwd()]:
             try:
                 result = subprocess.run(
-                    [
-                        shutil.which("lintrunner") or "lintrunner",
-                        # One token: a separate value would let lintrunner
-                        # read a following subcommand such as `init` as a
-                        # second config file.
-                        "--configs=.lintrunner.toml",
-                        *lint_args,
-                    ],
+                    [*lintrunner_command(), *lint_args],
                     cwd=root,
-                    env={
-                        **os.environ,
-                        "LINTRUNNER_HOST_ROOT": str(root.resolve()),
-                        "PATH": str(Path(sys.executable).parent)
-                        + os.pathsep
-                        + os.environ.get("PATH", ""),
-                    },
+                    env=lintrunner_environment(root),
                     check=False,
                 )
             except OSError as error:

@@ -20,6 +20,7 @@ from lint_tool.adapters._linter.host import host_root
 
 IS_WINDOWS: bool = os.name == "nt"
 REPO_ROOT = host_root()
+SKIP_MARKER = re.compile(r"(#.*\b)(usort:\s*skip|isort: split)\b")
 
 
 class LintSeverity(str, Enum):
@@ -60,18 +61,22 @@ def format_error_message(filename: str, err: Exception) -> LintMessage:
 
 
 def run_isort(content: str, path: Path) -> str:
+    """Sort imports, treating ``usort: skip`` comments as isort barriers."""
     isort_config = isort.Config(settings_path=str(REPO_ROOT))
+    markers: list[str] = []
 
-    is_this_file = path.samefile(__file__)
-    if not is_this_file:
-        content = re.sub(r"(#.*\b)usort:\s*skip\b", r"\g<1>isort: split", content)
+    def hide(match: re.Match[str]) -> str:
+        markers.append(match[2])
+        return f"{match[1]}isort: split"
 
+    content = SKIP_MARKER.sub(hide, content)
     content = isort.code(content, config=isort_config, file_path=path)
-
-    if not is_this_file:
-        content = re.sub(r"(#.*\b)isort: split\b", r"\g<1>usort: skip", content)
-
-    return content
+    if len(SKIP_MARKER.findall(content)) != len(markers):
+        raise ValueError("isort added or removed an import-sorting marker")
+    # isort never moves code across these barriers, so their order is unchanged.
+    # Restore each one as written: the text can also occur in a string literal.
+    original = iter(markers)
+    return SKIP_MARKER.sub(lambda match: match[1] + next(original), content)
 
 
 def run_usort(content: str, path: Path) -> str:

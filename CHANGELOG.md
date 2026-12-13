@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+- Add `lint-tool fix` to repair lint findings across repositories without
+  committing, with `--dry-run`, protected reference data, and a report of what
+  still needs a decision.
+- Resolve PYREFLY imports with the adapter interpreter, as MYPY already does,
+  instead of the active conda environment.
+- Stop PYFMT rewriting `isort: split` and `usort: skip` text that it did not
+  itself substitute, including inside string literals.
 - Disable the shared `lint-policy` CI job in the packaged policy too, so
   `lint-tool policy check` accepts repositories where it is switched off.
 - Rename the shared "Logging" lint policy to the linting policy in the CI

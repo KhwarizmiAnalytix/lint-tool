@@ -117,6 +117,46 @@ same style works on Objective-C++. Type-checker roots include package sources
 as well as build scripts. First-party modules and declared installed Python
 dependencies are recognized by the same import rule in every host.
 
+## Fix lint findings
+
+`lint-tool fix` repairs what it can in one or many repositories, then lints them
+again and reports what is left. It never commits.
+
+```bash
+# Install the pinned tools once per environment, then preview and apply.
+python -m pip install -r requirements-lint.txt
+lint-tool fix --dry-run ../Memory             # print the diff, change nothing
+lint-tool fix ../Memory ../Parallel           # fix, then review the git diff
+lint-tool fix --skip CLANGTIDY --verbose .    # list every remaining finding
+```
+
+For each repository it synchronizes the shared policy, adds return types Ruff can
+infer (such as `-> None`), adds missing `classifiers`, indents `.gitmodules` with
+tabs, and applies the CLANGFORMAT, CMAKEFORMAT, PYFMT, RUFF, NEWLINE and SPACES
+patches until none remain. It exits with 1 while findings remain. Repositories
+with uncommitted changes are refused unless `--allow-dirty` is given.
+
+Prefer it to `lintrunner --all-files --apply-patches`, which also rewrites data:
+the TABS patch replaces the separators in `.tsv` files. `fix` never applies TABS
+patches, and leaves these files alone:
+
+- `.csv`, `.diff`, `.log`, `.patch`, `.snap`, `.tsv` and `.xml` files;
+- anything below a `fixtures`, `golden`, `goldens`, `reference`, `snapshots` or
+  `testdata` directory, and any file that one of those is an exact copy of;
+- paths matching the repository's own patterns in `pyproject.toml`:
+
+```toml
+[tool.lint-tool]
+fix-exclude = ["src/generated/*"]
+```
+
+PYFMT patches are applied only if the code is unchanged apart from layout,
+comments and imports. Spelling, missing type information, suppressions and
+copyright notices need a decision, so they are reported and not changed; use
+`lint-tool license sync` for notices. Newly annotated functions can reveal type
+errors that mypy skipped before; a growing count is shown as `MYPY 38 (+4)`.
+clang-format may reorder includes, so build C++ repositories before committing.
+
 ## Dual licence for all repositories
 
 `lint-tool license` applies one noncommercial/commercial dual licence across

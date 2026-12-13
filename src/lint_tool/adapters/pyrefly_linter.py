@@ -124,6 +124,8 @@ def check_files(
             "check",
             "--config",
             config,
+            # Otherwise an active conda environment decides which packages exist.
+            f"--python-interpreter={sys.executable}",
             "--output-format=json",
         ]
         proc = run_command(

@@ -68,6 +68,7 @@ pytest --cov=lint_tool tests/   # With coverage
 ### 4. Run linters
 
 ```bash
+python -m pip install -r requirements-lint.txt -e ".[lint,s3]"  # s3: boto3 stubs
 python -m lint_tool policy run . -- --all-files
 python -m mypy --config-file mypy-strict.ini src/
 ```

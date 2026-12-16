@@ -537,3 +537,24 @@ Third-party material keeps its own licence.
 
 **Made with ❤️ by [KhwarizmiAnalytix](https://github.com/KhwarizmiAnalytix)**
 Professional linting for professional code.
+
+### Reference data
+
+The TABS check parses UTF-8 TSV files without rewriting delimiters. It infers
+the width from the first record (at least two columns) and ignores blank lines
+and records starting with `#`. Declare fixed or per-record widths in the host
+repository's `.lint-data.toml` when the first row cannot determine the schema.
+
+```toml
+[tables]
+"data/prices.tsv" = 3
+"data/events.tsv" = { header = 2, event = 4 }
+```
+
+Use a `[pins]` table mapping exact XML or generated .inc paths to lowercase
+SHA-256 digests for externally supplied content. A top-level `xml_manifests`
+array can also name TSV manifests with the first three columns `# file`,
+`original_sha256` and `normalized_sha256`. XML paths are relative to their
+manifest. Policy checks the normalized digest against the bytes on disk.
+Matching files retain original spelling and XML line endings. Missing or
+changed content fails policy. Review new digests against the upstream release.

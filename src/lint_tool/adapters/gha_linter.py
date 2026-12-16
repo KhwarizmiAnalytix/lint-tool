@@ -10,7 +10,7 @@ import os.path
 from enum import Enum
 from typing import NamedTuple
 
-import ruamel.yaml
+from ruamel.yaml import YAML
 
 
 class LintSeverity(str, Enum):
@@ -49,7 +49,7 @@ if __name__ == "__main__":
         with open(fn) as f:
             contents = f.read()
 
-        yaml = ruamel.yaml.YAML()
+        yaml = YAML()
         try:
             r = yaml.load(contents)
         except Exception as err:

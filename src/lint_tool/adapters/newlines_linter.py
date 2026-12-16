@@ -9,7 +9,10 @@ import json
 import logging
 import sys
 from enum import Enum
+from pathlib import Path
 from typing import NamedTuple
+
+from lint_tool.reference_data import verified_reference
 
 NEWLINE = 10  # ASCII "\n"
 CARRIAGE_RETURN = 13  # ASCII "\r"
@@ -43,6 +46,8 @@ def check_file(filename: str) -> LintMessage | None:
     """
     logging.debug("Checking file %s", filename)
 
+    if Path(filename).suffix == ".xml" and verified_reference(Path(filename)):
+        return None
     with open(filename, "rb") as f:
         lines = f.readlines()
 

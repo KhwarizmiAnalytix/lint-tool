@@ -17,6 +17,8 @@ from pathlib import Path
 from typing import Any, Optional, Sequence
 
 import tomlkit
+
+from lint_tool.reference_data import check_pins
 from tomlkit.exceptions import ParseError as TOMLParseError
 from tomlkit.items import Table
 
@@ -124,6 +126,10 @@ def check(root: Path) -> list[Finding]:
                     Finding(str(path), "File differs from the linting policy")
                 )
         findings.extend(_project_update(root)[2])
+        findings.extend(
+            Finding(str(path), "Reference SHA-256 mismatch")
+            for path in check_pins(root)
+        )
         for name in CONFLICTING_FILES:
             path = _safe_path(root, name)
             if path.exists():

@@ -19,7 +19,7 @@ def test_patch_is_emitted_once_per_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Keep every offending line while generating a single whole-file patch."""
-    source = tmp_path / "data.tsv"
+    source = tmp_path / "data.txt"
     source.write_text("a\tb\nc\td\n", encoding="utf-8")
     commands: list[list[str]] = []
 

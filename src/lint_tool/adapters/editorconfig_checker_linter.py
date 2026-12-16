@@ -20,6 +20,8 @@ from enum import Enum
 from pathlib import Path
 from typing import NamedTuple
 
+from lint_tool.reference_data import verified_reference
+
 LINTER_CODE = "EDITORCONFIG"
 DEFAULT_CONFIG = ".editorconfig-checker.json"
 RESULTS_RE = re.compile(r"^(.+?):(\d+):(\d+):\s*error:\s*(.+)$", re.MULTILINE)
@@ -162,7 +164,17 @@ def check_files(files: list[str], *, config: str) -> list[LintMessage]:
             )
         ]
 
-    return messages
+    return [
+        message
+        for message in messages
+        if not (
+            message.path
+            and message.description
+            == "Not all lines have the correct end of line character"
+            and Path(message.path).suffix == ".xml"
+            and verified_reference(Path(message.path))
+        )
+    ]
 
 
 def main() -> None:

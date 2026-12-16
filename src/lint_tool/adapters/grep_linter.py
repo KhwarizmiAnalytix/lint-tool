@@ -14,7 +14,10 @@ import sys
 import time
 import tokenize
 from enum import Enum
+from pathlib import Path
 from typing import NamedTuple
+
+from lint_tool.reference_data import table_error
 
 IS_WINDOWS: bool = os.name == "nt"
 
@@ -256,6 +259,29 @@ def main() -> None:
         else logging.INFO,
         stream=sys.stderr,
     )
+
+    if args.linter_name == "TABS":
+        ordinary = []
+        for filename in args.filenames:
+            if Path(filename).suffix.lower() != ".tsv":
+                ordinary.append(filename)
+                continue
+            error = table_error(Path(filename))
+            if error:
+                number, detail = error
+                message = LintMessage(
+                    filename,
+                    number,
+                    None,
+                    args.linter_name,
+                    LintSeverity.ERROR,
+                    "invalid-tsv",
+                    None,
+                    None,
+                    detail,
+                )
+                print(json.dumps(message._asdict()), flush=True)
+        args.filenames = ordinary
 
     files_with_matches = []
     if args.require_match:

@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from lint_tool.adapters._linter.host import host_root
+from lint_tool.reference_data import verified_reference
 
 
 def _host_paths() -> tuple[Path, Path | None]:
@@ -160,7 +161,7 @@ def parse_codespell_hits(filename: str, output: str) -> list[LintMessage]:
 
 def check_file(filename: str) -> list[LintMessage]:
     path = Path(filename).absolute()
-    if is_third_party_path(path):
+    if is_third_party_path(path) or verified_reference(path):
         return []
     if _DICTIONARY is not None and path.resolve() == _DICTIONARY.resolve():
         return []

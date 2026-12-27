@@ -1,10 +1,11 @@
 """
 This linter ensures that users don't set a SHA hash checksum in Bazel for
 the http_archive.
-Although the security practice of setting the checksum is good, it doesn't work when the
-archive is downloaded from some sites like GitHub because it can change. Specifically,
-GitHub gives no guarantee to keep the same value forever. Check for more details at
-https://github.com/community/community/discussions/46034.
+Although the security practice of setting the checksum is good, it doesn't work for the
+source archives that GitHub generates on request (github.com/ORG/REPO/archive/...),
+because GitHub gives no guarantee to keep the same value forever. Check for more details
+at https://github.com/community/community/discussions/46034.
+Uploaded release assets and other hosts are stable, so their checksums are kept.
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from urllib.parse import urlparse
 
 LINTER_CODE = "BAZEL_LINTER"
 SHA256_REGEX = re.compile(r"\s*sha256\s*=\s*['\"](?P<sha256>[a-zA-Z0-9]{64})['\"]\s*,")
-DOMAINS_WITH_UNSTABLE_CHECKSUM = {"github.com"}
+GENERATED_ARCHIVE_PATH_REGEX = re.compile(r"/[^/]+/[^/]+/archive/")
 
 
 class LintSeverity(str, Enum):
@@ -43,15 +44,15 @@ class LintMessage(NamedTuple):
 
 
 def is_required_checksum(urls: list[str | None]) -> bool:
-    if not urls:
-        return False
-
+    """Return whether to keep a checksum; unknown URLs always keep theirs."""
     for url in urls:
         if not url:
             continue
 
         parsed_url = urlparse(url)
-        if parsed_url.hostname in DOMAINS_WITH_UNSTABLE_CHECKSUM:
+        if parsed_url.hostname == "github.com" and GENERATED_ARCHIVE_PATH_REGEX.match(
+            parsed_url.path
+        ):
             return False
 
     return True
@@ -104,7 +105,10 @@ def get_disallowed_checksums(
             checksum: str | None = None
             for kw in node.keywords:
                 if kw.arg == "urls":
-                    urls = _string_list(kw.value)
+                    urls += _string_list(kw.value)
+                elif kw.arg == "url" and isinstance(kw.value, ast.Constant):
+                    if isinstance(kw.value.value, str):
+                        urls.append(kw.value.value)
                 elif kw.arg == "sha256" and isinstance(kw.value, ast.Constant):
                     if isinstance(kw.value.value, str):
                         checksum = kw.value.value

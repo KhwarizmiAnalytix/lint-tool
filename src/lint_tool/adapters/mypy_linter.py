@@ -156,6 +156,9 @@ def check_files(
         ]
     stdout = str(proc.stdout, "utf-8").strip()
     stderr = str(proc.stderr, "utf-8").strip()
+    # mypy prints most fatal errors, such as duplicate modules, on stdout.
+    output = "\n".join(filter(None, (stderr, stdout)))
+    failure = f"mypy exited with {proc.returncode}:\n{output}"
     if proc.returncode not in (0, 1):
         return [
             LintMessage(
@@ -167,7 +170,7 @@ def check_files(
                 name="command-failed",
                 original=None,
                 replacement=None,
-                description=stderr,
+                description=failure,
             )
         ]
 
@@ -200,6 +203,21 @@ def check_files(
         )
         for match in INTERNAL_ERROR_RE.finditer(stderr)
     ]
+    if proc.returncode == 1 and not rc:
+        # For example, hide_error_codes removes the code RESULTS_RE looks for.
+        rc.append(
+            LintMessage(
+                path=None,
+                line=None,
+                char=None,
+                code=code,
+                severity=LintSeverity.ERROR,
+                name="command-failed",
+                original=None,
+                replacement=None,
+                description=failure,
+            )
+        )
     return rc
 
 
@@ -263,7 +281,7 @@ def main() -> None:
         else:
             filenames[filename] = True
 
-    lint_messages = check_mypy_installed(args.code) + check_files(
+    lint_messages = check_mypy_installed(args.code) or check_files(
         list(filenames), args.config, args.retries, args.code
     )
     for lint_message in lint_messages:

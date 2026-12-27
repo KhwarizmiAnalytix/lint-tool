@@ -65,6 +65,7 @@ def check_file(
     filename: str,
     config: str,
 ) -> list[LintMessage]:
+    """Run cmakelint on one file; a failed run is reported, never seen as clean."""
     try:
         proc = run_command(
             ["cmakelint", f"--config={config}", filename],
@@ -84,7 +85,7 @@ def check_file(
             )
         ]
     stdout = str(proc.stdout, "utf-8").strip()
-    return [
+    messages = [
         LintMessage(
             path=match["file"],
             name=match["code"],
@@ -98,6 +99,26 @@ def check_file(
         )
         for match in RESULTS_RE.finditer(stdout)
     ]
+    # cmakelint exits with 1 both for findings and for an unhandled exception.
+    if proc.returncode not in (0, 1) or (proc.returncode == 1 and not messages):
+        output = "\n".join(
+            stream.decode("utf-8", errors="replace").strip()
+            for stream in (proc.stderr, proc.stdout)
+        ).strip()
+        messages.append(
+            LintMessage(
+                path=filename,
+                line=None,
+                char=None,
+                code=LINTER_CODE,
+                severity=LintSeverity.ERROR,
+                name="command-failed",
+                original=None,
+                replacement=None,
+                description=f"cmakelint exited with {proc.returncode}:\n{output}",
+            )
+        )
+    return messages
 
 
 if __name__ == "__main__":

@@ -44,3 +44,34 @@ def test_mypy_missing_tool_reports_json_protocol_error(
     assert len(findings) == 1
     assert findings[0].code == "MYPYSTRICT"
     assert findings[0].name == "command-failed"
+
+
+@pytest.mark.parametrize(
+    ("returncode", "stdout", "stderr", "expected"),
+    [
+        (2, b'b/dup.py: error: Duplicate module named "dup"\n', b"", "Duplicate"),
+        (2, b"", b"mypy: error: unrecognized arguments\n", "unrecognized"),
+        (2, b"", b"", "exited with 2"),
+        (1, b"a.py:1: error: Without an error code\n", b"", "Without an error code"),
+    ],
+)
+def test_mypy_failure_explains_itself(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    returncode: int,
+    stdout: bytes,
+    stderr: bytes,
+    expected: str,
+) -> None:
+    """mypy prints most fatal errors on stdout, not stderr."""
+    monkeypatch.setattr(mypy_linter, "host_root", lambda: tmp_path)
+    monkeypatch.setattr(
+        mypy_linter,
+        "run_command",
+        lambda command, **_: subprocess.CompletedProcess(
+            command, returncode, stdout, stderr
+        ),
+    )
+    findings = mypy_linter.check_files(["a.py"], "mypy.ini", 0, "MYPY")
+    assert [finding.name for finding in findings] == ["command-failed"]
+    assert expected in (findings[0].description or "")

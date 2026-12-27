@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+- Report cmakelint, actionlint and mypy failures that were shown as clean or
+  without an explanation, and a lintrunner that is missing or unrecognizable.
+- Stop BAZEL_LINTER proposing to delete the checksums of `url` downloads,
+  computed URLs and GitHub release assets. It still reports those of the source
+  archives that GitHub generates.
 - Add `lint-tool fix` to repair lint findings across repositories without
   committing, with `--dry-run`, protected reference data, and a report of what
   still needs a decision.

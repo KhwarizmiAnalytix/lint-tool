@@ -66,6 +66,7 @@ def check_file(
     binary: str,
     file: str,
 ) -> list[LintMessage]:
+    """Run actionlint on one file; a failed run is reported, never seen as clean."""
     try:
         proc = run_command(
             [
@@ -93,7 +94,7 @@ def check_file(
             )
         ]
     stdout = str(proc.stdout, "utf-8").strip()
-    return [
+    messages = [
         LintMessage(
             path=match["file"],
             name=match["code"],
@@ -107,6 +108,26 @@ def check_file(
         )
         for match in RESULTS_RE.finditer(stdout)
     ]
+    # actionlint exits with 1 for findings, 2 for bad options, 3 for fatal errors.
+    if proc.returncode not in (0, 1) or (proc.returncode == 1 and not messages):
+        output = "\n".join(
+            stream.decode("utf-8", errors="replace").strip()
+            for stream in (proc.stderr, proc.stdout)
+        ).strip()
+        messages.append(
+            LintMessage(
+                path=file,
+                line=None,
+                char=None,
+                code=LINTER_CODE,
+                severity=LintSeverity.ERROR,
+                name="command-failed",
+                original=None,
+                replacement=None,
+                description=f"actionlint exited with {proc.returncode}:\n{output}",
+            )
+        )
+    return messages
 
 
 if __name__ == "__main__":
